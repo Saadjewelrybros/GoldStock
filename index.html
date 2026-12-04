@@ -84,7 +84,7 @@ label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px;text-tra
 var LOGO='',RECOV=/type=recovery/.test(location.hash);
 var SB_URL='https://gbxzzdtifnyngyxenrlv.supabase.co',SB_KEY='sb_publishable_Q57YxbBD9YYfQDRNwDfplQ_vcKvKpTx';
 var sb=supabase.createClient(SB_URL,SB_KEY);
-var DEF={types:['Ring','Necklace','Bracelet','Earrings','Set','Ounce','Lira','Half lira','Quarter lira','Other'],karats:['9K','10K','14K','18K','21K','22K','24K'],locations:['A1','A2','B1','B2'],payments:['Cash','Whish']},ALLK=['8K','9K','10K','12K','14K','18K','20K','21K','22K','24K'];
+var DEF={types:['Ring','Necklace','Bracelet','Earrings','Set','Ounce','Lira','Half lira','Quarter lira','Silver lira','Silver ounce','Other'],karats:['9K','10K','14K','18K','21K','22K','24K','Silver'],locations:['A1','A2','B1','B2'],payments:['Cash','Whish']},ALLK=['8K','9K','10K','12K','14K','18K','20K','21K','22K','24K','Silver'];
 var T=DEF.types.slice(),K=DEF.karats.slice(),LF=DEF.locations.slice(),PM=DEF.payments.slice();
 var C=[['new','New'],['used','Used'],['kasser','Kasser']];
 function cl(c){for(var j=0;j<C.length;j++)if(C[j][0]===(c||'new'))return C[j][1];return c}
@@ -94,7 +94,7 @@ function today(){return localDate(new Date().toISOString())}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function $(i){return document.getElementById(i)}
 function money(n){n=Math.round((Number(n)||0)*100)/100;var c=(S.shop&&S.shop.currency)||'$',v=Math.abs(n).toLocaleString('en-US');return(n<0?'-':'')+(c.length>1?v+' '+c:c+v)}
-var KC={'8K':'#a0a4a8','12K':'#b07a8a','20K':'#b98a3a','24K':'#c9a227','22K':'#b8892f','21K':'#a8741a','18K':'#d97a2b','14K':'#c0687a','10K':'#7f8c8d','9K':'#95a5a6'};
+var KC={'Silver':'#7d8b97','8K':'#a0a4a8','12K':'#b07a8a','20K':'#b98a3a','24K':'#c9a227','22K':'#b8892f','21K':'#a8741a','18K':'#d97a2b','14K':'#c0687a','10K':'#7f8c8d','9K':'#95a5a6'};
 function kpill(k){return'<span class="tag" style="color:#fff;background:'+(KC[k]||'#999')+'">'+esc(k||'?')+'</span>'}
 function tm(iso){try{return new Date(iso).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}catch(e){return''}}
 function pub(p){return sb.storage.from('photos').getPublicUrl(p).data.publicUrl}
@@ -123,7 +123,7 @@ var AR={'Start your free trial – 14 days':'ابدأ تجربتك المجان�
 'Labels':'ملصقات','Inventory':'جرد','Total weight':'الوزن الإجمالي','Nothing here.':'لا يوجد شيء.',' Tap ＋ to add an item.':' اضغط ＋ لإضافة قطعة.','SOLD OUT':'مباع','DELETED':'محذوف',
 'New item':'قطعة جديدة','Edit item':'تعديل القطعة','1 · Photo':'١ · الصورة','2 · Gold':'٢ · الذهب','3 · Location':'٣ · المكان','4 · Extra (optional)':'٤ · إضافات (اختياري)','Camera':'الكاميرا','Gallery':'المعرض','Karat':'العيار','Weight (g)':'الوزن (غ)','Format / size':'المقاس','Manage':'إدارة',
 'Purchase fees ($)':'مصاريف الشراء ($)','Material':'المادة','Notes':'ملاحظات','Save item':'حفظ القطعة','Cancel':'إلغاء','New':'جديد','Used':'مستعمل','Kasser':'كسر',
-'Ring':'خاتم','Necklace':'عقد','Bracelet':'إسوارة','Earrings':'حلق','Set':'طقم','Ounce':'أونصة','Lira':'ليرة','Half lira':'نصف ليرة','Quarter lira':'ربع ليرة','Other':'أخرى',
+'Ring':'خاتم','Necklace':'عقد','Bracelet':'إسوارة','Earrings':'حلق','Set':'طقم','Ounce':'أونصة','Lira':'ليرة','Half lira':'نصف ليرة','Quarter lira':'ربع ليرة','Silver lira':'ليرة فضة','Silver ounce':'أونصة فضة','Silver':'فضة','Silver 1 oz':'الفضة – أونصة','Other':'أخرى',
 'Locations':'الأماكن','New location':'مكان جديد','Add location':'إضافة مكان','Delete':'حذف','← Back':'→ رجوع',
 'Mark as sold':'تسجيل البيع','Details':'التفاصيل','Format':'المقاس','Weight':'الوزن','Location':'المكان','Entry date':'تاريخ الإدخال','Exit date':'تاريخ الخروج','Purchase fees':'مصاريف الشراء','Sold for':'سعر البيع','Invoice No.':'رقم الفاتورة','Sold by':'البائع/ة','Customer':'الزبون','Customer phone':'هاتف الزبون','Customer lives in':'مكان سكن الزبون',
 'Deleted':'تاريخ الحذف','Deleted by':'حُذف بواسطة','Reason':'السبب','Receipt / WhatsApp':'الفاتورة / واتساب','Undo sale':'إلغاء البيع','QR label':'ملصق QR','Edit':'تعديل','Total':'المجموع','Your name ':'اسمك','Customer name':'اسم الزبون','optional':'اختياري','Sale date':'تاريخ البيع','Confirm sale':'تأكيد البيع',
@@ -139,7 +139,7 @@ var AR={'Start your free trial – 14 days':'ابدأ تجربتك المجان�
 'Invoice':'الفاتورة','Invoice language':'لغة الفاتورة','Thank-you line':'عبارة الشكر','Bottom line (policy)':'العبارة السفلية (السياسة)','Save':'حفظ','Karats':'العيارات','Locations (showcases)':'الأماكن (الواجهات)','Item types':'أنواع القطع','Payment methods':'طرق الدفع','Team':'الفريق','Loading…':'جارٍ التحميل…',
 'Invite someone':'دعوة شخص','Create code':'إنشاء رمز','Seller – add & sell':'بائع – إضافة وبيع','Viewer – see stock only':'مشاهد – المخزون فقط','Owner – full access':'مالك – صلاحيات كاملة','Owner':'مالك','Seller':'بائع','Viewer':'مشاهد',
 'Seller: add items, sell, invoices, journal. Viewer: sees the stock only (no prices, no customers). Each code works once, for 7 days.':'البائع: إضافة وبيع وفواتير ويومية. المشاهد: يرى المخزون فقط (بدون أسعار أو زبائن). كل رمز يُستعمل مرة واحدة خلال 7 أيام.','Send by WhatsApp':'إرسال عبر واتساب',
-'Only you see this page.':'هذه الصفحة تظهر لك فقط.','Create a shop code':'إنشاء رمز محل','Give this code to a jeweler: with it, their shop is active immediately. Each code works once.':'أعطِ هذا الرمز لصائغ ليصبح محله فعالاً فوراً. كل رمز يُستعمل مرة واحدة.','Note (optional)':'ملاحظة (اختياري)','Waiting for approval':'بانتظار الموافقة','No request.':'لا طلبات.','All shops':'كل المحلات','Codes':'الرموز','No code yet.':'لا رموز بعد.','Available':'متاح','Approve':'موافقة','Reject':'رفض','Suspend':'إيقاف','Reactivate':'إعادة تفعيل','Shop creation code':'رمز إنشاء محل',
+'Only you see this page.':'هذه الصفحة تظهر لك فقط.','Create a shop code':'إنشاء رمز محل','Give this code to a jeweler: with it, their shop is active immediately. Each code works once.':'أعطِ هذا الرمز لصائغ ليصبح محله فعالاً فوراً. كل رمز يُستعمل مرة واحدة.','Note (optional)':'ملاحظة (اختياري)','Waiting for approval':'بانتظار الموافقة','No request.':'لا طلبات.','All shops':'كل المحلات','Codes':'الرموز','No code yet.':'لا رموز بعد.','Available':'متاح','Approve':'موافقة','Reject':'رفض','Suspend':'إيقاف','Reactivate':'إعادة تفعيل','Delete the shop':'حذف المحل','Shop creation code':'رمز إنشاء محل',
 'Send invoice on WhatsApp':'إرسال الفاتورة عبر واتساب','Download invoice image':'تحميل صورة الفاتورة','Print invoice':'طباعة الفاتورة','Send as text message':'إرسال كرسالة نصية','Done (no message)':'تم (بدون رسالة)','Open WhatsApp chat':'فتح محادثة واتساب','Sent as an image. On a computer: it is copied, then paste it in the chat (Ctrl+V).':'تُرسل كصورة. على الكمبيوتر: تُنسخ، ثم الصقها في المحادثة (Ctrl+V).',
 'Label':'الملصق','Label size':'حجم الملصق','Width (mm)':'العرض (مم)','Height (mm)':'الارتفاع (مم)','Apply':'تطبيق','Print label':'طباعة الملصق','Share image (printer app)':'مشاركة الصورة (تطبيق الطابعة)','Jewelry tag':'ملصق مجوهرات','Small':'صغير','Medium':'وسط','Large':'كبير',
 'Inventory check':'الجرد','Found':'موجود','Missing':'ناقص','Scan with camera':'المسح بالكاميرا','Stop camera':'إيقاف الكاميرا','OK':'موافق','Nothing missing 🎉':'لا شيء ناقص 🎉',
@@ -507,10 +507,12 @@ function exportCsv(){
 
 /* ---------- live gold price ---------- */
 function goldTick(){fetch('https://api.gold-api.com/price/XAU',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var v=Number(j.price);if(!v)return;
- S.gprev=S.gold||null;S.gold=v;S.gAt=new Date();showGold()}).catch(function(){S.gerr=true;showGold()})}
+ S.gprev=S.gold||null;S.gold=v;S.gAt=new Date();showGold()}).catch(function(){S.gerr=true;showGold()});
+ fetch('https://api.gold-api.com/price/XAG',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var v=Number(j.price);if(v){S.silver=v;showGold()}}).catch(function(){})}
+function usd(n){return'$'+(Math.round((Number(n)||0)*100)/100).toLocaleString('en-US')}
 function showGold(){var e=$('gold');if(!e)return;if(!S.gold){e.innerHTML=S.gerr?'Gold price unavailable':'Loading gold price…';return}
  var up=S.gprev&&S.gold!==S.gprev?(S.gold>S.gprev?' <span style="color:var(--green)">▲</span>':' <span style="color:var(--red)">▼</span>'):'';
- e.innerHTML='<span>Gold 1 oz <b>'+money(S.gold)+'</b>'+up+'</span><span>24K 1 g <b>'+money(S.gold/31.1035)+'</b></span><span>'+tm(S.gAt.toISOString())+'</span>'}
+ e.innerHTML='<span>Gold 1 oz <b>'+usd(S.gold)+'</b>'+up+'</span><span>24K 1 g <b>'+usd(S.gold/31.1035)+'</b></span>'+(S.silver?'<span>Silver 1 oz <b style="color:#7d8b97">'+usd(S.silver)+'</b></span>':'')+'<span>'+tm(S.gAt.toISOString())+'</span>'}
 
 /* ---------- daily purchase price (admin) ---------- */
 function loadRates(){if(!S.admin){S.rates=[];return Promise.resolve()}
@@ -526,7 +528,7 @@ function ratesBox(d){
  '<div class="err" id="rer"></div><div class="muted" id="rok" style="color:var(--green)"></div><button class="btn gold" onclick="saveRates()">Save prices of the day</button>';
  return h}
 function fillRates(){if(!$('rt_24K'))return $('rer').textContent='Add 24K in Shop settings to use this.';var b=parseFloat($('rt_24K').value);if(isNaN(b))return $('rer').textContent='Enter the 24K price first.';$('rer').textContent='';
- K.forEach(function(k){if(k!=='24K')$('rt_'+k).value=Math.round(b*parseInt(k)/24*100)/100});S.rdirty=true}
+ K.forEach(function(k){var n=parseInt(k);if(k!=='24K'&&n)$('rt_'+k).value=Math.round(b*n/24*100)/100});S.rdirty=true}
 async function saveRates(){var d=S.jd,up=[],dl=[];
  K.forEach(function(k){var v=parseFloat($('rt_'+k).value);if(!isNaN(v))up.push({shop_id:S.shop.id,day:d,karat:k,price:v});else if(rateOn(k,d)!=null)dl.push(k)});
  var r;if(up.length){r=await sb.from('rates').upsert(up,{onConflict:'shop_id,day,karat'});if(r.error)return $('rer').textContent='Error: '+r.error.message}
@@ -688,11 +690,11 @@ async function loadAdmin(){var r=await sb.rpc('admin_shops'),c=await sb.rpc('adm
  var bt=function(lab,fn,col){return'<button class="chip" style="padding:5px 10px;font-size:12px;margin-left:4px;'+(col?'background:'+col+';color:#fff;border-color:'+col:'')+'" onclick="'+fn+'">'+lab+'</button>'};
  var pend=r.data.filter(function(s){return s.status==='pending'});
  $('admpend').innerHTML='<h3>Waiting for approval ('+pend.length+')</h3>'+(pend.length?pend.map(function(s){return row(s,bt('Approve',"admSet('"+s.id+"','active')",'var(--green)')+bt('Reject',"admDel('"+s.id+"','"+esc(s.name).replace(/'/g,'')+"')",'var(--red)'))}).join(''):'<p class="muted" style="margin-top:6px">No request.</p>');
- $('admshops').innerHTML='<h3>All shops ('+r.data.length+')</h3>'+r.data.map(function(s){return row(s,(s.status==='active'?bt('+1 month',"admExt('"+s.id+"',30)",'var(--green)')+bt('+1 year',"admExt('"+s.id+"',365)",'var(--green)')+bt('+7 d trial',"admExt('"+s.id+"',7,true)")+'<br>'+bt('Suspend',"admSet('"+s.id+"','suspended')"):s.status==='suspended'?bt('Reactivate',"admSet('"+s.id+"','active')",'var(--green)'):''))}).join('');
+ $('admshops').innerHTML='<h3>All shops ('+r.data.length+')</h3>'+r.data.map(function(s){return row(s,(s.status==='active'?bt('+1 month',"admExt('"+s.id+"',30)",'var(--green)')+bt('+1 year',"admExt('"+s.id+"',365)",'var(--green)')+bt('+7 d trial',"admExt('"+s.id+"',7,true)")+'<br>'+bt('Suspend',"admSet('"+s.id+"','suspended')"):s.status==='suspended'?bt('Reactivate',"admSet('"+s.id+"','active')",'var(--green)')+bt('Delete',"admDel('"+s.id+"','"+esc(s.name).replace(/'/g,'')+"')",'var(--red)'):''))}).join('');
  $('admcodes').innerHTML='<h3>Codes</h3>'+(c.error?'<p class="err">'+esc(c.error.message)+'</p>':c.data.length?c.data.map(function(k){return'<div class="kv"><span style="color:var(--ink)"><b style="font-family:monospace">'+esc(k.code)+'</b><br><small class="muted">'+esc(k.note||'')+'</small></span><b style="font-weight:400">'+(k.used_at?'Used · '+esc(k.shop_name||''):'<span style="color:var(--green)">Available</span>')+'</b></div>'}).join(''):'<p class="muted" style="margin-top:6px">No code yet.</p>')}
 async function admSet(id,st){if(st==='suspended'&&!confirm('Suspend this shop? Its people will not be able to use the app until you reactivate it.'))return;
  var r=await sb.rpc('admin_set_status',{p_shop:id,p_status:st});if(r.error)return toast(r.error.message);toast('Done ✓');loadAdmin()}
-async function admDel(id,n){if(!confirm('Reject and delete the shop request "'+n+'"?'))return;var r=await sb.rpc('admin_delete_shop',{p_shop:id});if(r.error)return toast(r.error.message);toast('Deleted');loadAdmin()}
+async function admDel(id,n){if(!confirm('Delete the shop "'+n+'" and ALL its data (items, sales, customers, team)? This cannot be undone.'))return;var r=await sb.rpc('admin_delete_shop',{p_shop:id});if(r.error)return toast(r.error.message);toast('Deleted');loadAdmin()}
 async function mkShopCode(){var r=await sb.rpc('admin_create_code',{p_note:$('cnote').value.trim()});if(r.error)return toast(r.error.message);
  var code=r.data,url=location.origin+location.pathname,txt='Your GoldStock shop code: '+code+'\n1. Open '+url+'\n2. Create an account\n3. In "Create my shop", enter your shop name and this code.';
  $('scode').innerHTML='<div class="box" style="text-align:center"><div class="muted">Shop creation code</div><div style="font:800 28px monospace;letter-spacing:.1em;margin:6px 0">'+code+'</div>'+
@@ -791,7 +793,7 @@ async function invCam(){try{await loadJsQR();S.invStream=await navigator.mediaDe
 function invStop(){S.invOn=false;if(S.invStream){S.invStream.getTracks().forEach(function(t){t.stop()});S.invStream=null}}
 
 /* ---------- receipt & WhatsApp ---------- */
-var TA={'Ring':'خاتم','Necklace':'عقد','Bracelet':'إسوارة','Earrings':'حلق','Set':'طقم','Ounce':'أونصة','Lira':'ليرة','Half lira':'نصف ليرة','Quarter lira':'ربع ليرة','Other':'قطعة'},CA={new:'جديد',used:'مستعمل',kasser:'كسر'};
+var TA={'Ring':'خاتم','Necklace':'عقد','Bracelet':'إسوارة','Earrings':'حلق','Set':'طقم','Ounce':'أونصة','Lira':'ليرة','Half lira':'نصف ليرة','Quarter lira':'ربع ليرة','Silver lira':'ليرة فضة','Silver ounce':'أونصة فضة','Other':'قطعة'},CA={new:'جديد',used:'مستعمل',kasser:'كسر'};
 function rno(i){return String(i.id).replace(/-/g,'').slice(0,6).toUpperCase()}
 function waNum(p){var d=String(p||'').replace(/[^\d+]/g,'');if(!d)return'';if(d[0]==='+')return d.slice(1);if(d.slice(0,2)==='00')return d.slice(2);if(d[0]==='0')return(S.shop.cc||'')+d.replace(/^0+/,'');if(d.length<=8)return(S.shop.cc||'')+d;return d}
 var RCSS='body{margin:0;font-family:Tahoma,Arial,sans-serif;color:#000}.rcpt{max-width:80mm;margin:0 auto;padding:4mm}.r{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px dashed #999;font-size:13px}.sm{font-size:12px;color:#444}';
@@ -801,7 +803,8 @@ function sendWa(id){var i=find(id),n=waNum(i.customer_phone);
 var IL={ar:{inv:'فاتورة',mr:'السيد',city:'المقيم في',phone:'رقم الهاتف',desc:'مواصفات البضاعة ونوعها',karat:'عيار',weight:'الوزن (غ)',price:'السعر الإجمالي',total:'المجموع فقط',pay:'طريقة الدفع:',seller:'البائع/ة:',again:'نتشرف بزيارتكم مجدداً',no:'إيصال بيع رقم',date:'التاريخ',item:'القطعة',wl:'الوزن',gram:'غرام',cond:'الحالة',sum:'المجموع',paid:'الدفع',tel:'هاتف',thanks:'شكراً لثقتكم بنا',policy:'البضاعة التي تباع لا ترد ولا تستبدل'},
  fr:{inv:'Facture',mr:'Client',city:'Ville',phone:'Téléphone',desc:'Désignation',karat:'Carat',weight:'Poids (g)',price:'Prix total',total:'Total',pay:'Paiement :',seller:'Vendeur/se :',again:'Au plaisir de vous revoir',no:'Facture n°',date:'Date',item:'Article',wl:'Poids',gram:'g',cond:'État',sum:'Total',paid:'Paiement',tel:'Tél',thanks:'Merci pour votre confiance',policy:'Marchandise vendue ni reprise ni échangée'},
  en:{inv:'Invoice',mr:'Customer',city:'City',phone:'Phone',desc:'Description',karat:'Karat',weight:'Weight (g)',price:'Total price',total:'Total',pay:'Payment:',seller:'Seller:',again:'We look forward to seeing you again',no:'Invoice no.',date:'Date',item:'Item',wl:'Weight',gram:'g',cond:'Condition',sum:'Total',paid:'Payment',tel:'Tel',thanks:'Thank you for your trust',policy:'Goods sold are non-refundable and non-exchangeable'}};
-var TF={'Ring':'Bague','Necklace':'Collier','Bracelet':'Bracelet','Earrings':"Boucles d'oreilles",'Set':'Parure','Ounce':'Once','Lira':'Lira','Half lira':'Demi-lira','Quarter lira':'Quart de lira','Other':'Autre'},CF={new:'Neuf',used:'Occasion',kasser:'Cassé'},CE={new:'New',used:'Used',kasser:'Scrap'};
+var TF={'Ring':'Bague','Necklace':'Collier','Bracelet':'Bracelet','Earrings':"Boucles d'oreilles",'Set':'Parure','Ounce':'Once','Lira':'Lira','Half lira':'Demi-lira','Quarter lira':'Quart de lira','Silver lira':'Lira en argent','Silver ounce':"Once d'argent",'Other':'Autre'},CF={new:'Neuf',used:'Occasion',kasser:'Cassé'},CE={new:'New',used:'Used',kasser:'Scrap'};
+function ikarat(k,long){var l=ilang();if(!k)return'-';if(/silver/i.test(k))return l==='ar'?'فضة':l==='fr'?'Argent':'Silver';var n=parseInt(k);if(l==='ar')return long?'عيار '+n:String(n);return k}
 function ilang(){var l=S.shop&&S.shop.lang;return IL[l]?l:'en'}
 function itype(t){var l=ilang();return l==='ar'?(TA[t]||t):l==='fr'?(TF[t]||t):t}
 function icond(c){var l=ilang();c=c||'new';return(l==='ar'?CA:l==='fr'?CF:CE)[c]||c}
@@ -810,7 +813,7 @@ function ithanks(){var t=noEmo(S.shop.thanks);return(!t||isDef(t,'thanks'))?IL[i
 function ipolicy(){var t=noEmo(S.shop.policy);if(!t)return'';return isDef(t,'policy')?IL[ilang()].policy:t}
 function waText(i0){var LI=saleItems(i0),i=LI[0],s=S.shop,l=ilang(),D=IL[l],Ln='──────────────',tot=LI.reduce(function(a,x){return a+(Number(x.sold_price)||0)},0);
  var a=[noEmo((l==='ar'&&s.ar_name)||s.name),ithanks(),Ln,D.no+': '+ino(i),D.date+': '+i.sold_date+(i.sold_at?' - '+tm(i.sold_at):''),Ln];
- LI.forEach(function(it){a.push('• '+itype(it.type)+' - '+(l==='ar'?'عيار '+parseInt(it.karat||0):(it.karat||''))+' - '+it.weight+' '+D.gram+' ('+icond(it.cond)+') : '+money(it.sold_price))});
+ LI.forEach(function(it){a.push('• '+itype(it.type)+' - '+ikarat(it.karat,true)+' - '+it.weight+' '+D.gram+' ('+icond(it.cond)+') : '+money(it.sold_price))});
  a.push(Ln);a.push(D.sum+': '+money(tot));var ps=salePays(LI);if(ps.length)a.push(D.paid+': '+ps.map(function(p){return p[0]+' '+money(p[1])}).join(' + '));
  a.push(Ln);if(i.sold_by)a.push(D.seller+' '+i.sold_by);a.push(D.again);if(s.phone)a.push(D.tel+': '+s.phone);if(s.addr)a.push(s.addr);if(ipolicy())a.push(ipolicy());return a.join('\n')}
 function rcptImage(arg){var LI=Array.isArray(arg)?arg:saleItems(arg),i=LI[0],tot=LI.reduce(function(a,x){return a+(Number(x.sold_price)||0)},0);return new Promise(function(res){var lg=new Image(),draw=function(){
@@ -846,7 +849,7 @@ function rcptImage(arg){var LI=Array.isArray(arg)?arg:saleItems(arg),i=LI[0],tot
  x.strokeStyle='#ece5d8';for(var r3=1;r3<nr;r3++)ln(L,y+th+r3*rh,R,y+th+r3*rh);
  LI.forEach(function(it,k){var vy=y+th+42+k*rh,desc=itype(it.type)+' ('+icond(it.cond)+')';
  T(desc,cx[0][0]+cx[0][1]-18,vy,fit(desc,28,cx[0][1]-30,700),BL);
- T(rtl?String(parseInt(it.karat||0)||'-'):(it.karat||'-'),cx[1][0]+cx[1][1]/2,vy,'700 30px Tahoma,Arial',BL,'center','ltr');
+ T(ikarat(it.karat),cx[1][0]+cx[1][1]/2,vy,'700 30px Tahoma,Arial',BL,'center');
  T(String(it.weight),cx[2][0]+cx[2][1]/2,vy,'700 30px Tahoma,Arial',BL,'center','ltr');
  T(money(it.sold_price),cx[3][0]+cx[3][1]/2,vy,fit(money(it.sold_price),30,cx[3][1]-14,700),BL,'center','ltr')});
  y+=th+nr*rh+36;
