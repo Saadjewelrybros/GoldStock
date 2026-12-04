@@ -74,13 +74,14 @@ label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px;text-tra
 .tabs button i{display:block;font-style:normal;font-size:21px;line-height:1.2}
 .rcpt{background:#fff;color:#222;border-radius:12px;padding:18px;font-family:Tahoma,Arial,sans-serif;margin-top:10px;border:1px solid var(--line)}.rcpt .r{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed #ccc;font-size:14px}.rcpt .sm{font-size:12px;color:#666}
 .logo{height:46px;width:auto;border-radius:8px;background:#fff;padding:2px 6px}
+[dir=rtl] label,[dir=rtl] .sec h3{letter-spacing:0}[dir=rtl] b,[dir=rtl] small,[dir=rtl] td,[dir=rtl] .w,[dir=rtl] .kv span{unicode-bidi:plaintext}[dir=rtl] .kv b{text-align:left}[dir=rtl] .fab{right:auto;left:max(16px,calc(50% - 244px))}[dir=rtl] #count>span{float:left!important}[dir=rtl] .kbig{left:auto;right:8px}
 .link{background:none;border:0;color:var(--gold);font-size:14px;margin-top:16px;cursor:pointer;width:100%;text-align:center}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-var LOGO='';
+var LOGO='',RECOV=/type=recovery/.test(location.hash);
 var SB_URL='https://gbxzzdtifnyngyxenrlv.supabase.co',SB_KEY='sb_publishable_Q57YxbBD9YYfQDRNwDfplQ_vcKvKpTx';
 var sb=supabase.createClient(SB_URL,SB_KEY);
 var DEF={types:['Ring','Necklace','Bracelet','Earrings','Set','Ounce','Lira','Half lira','Quarter lira','Other'],karats:['9K','10K','14K','18K','21K','22K','24K'],locations:['A1','A2','B1','B2'],payments:['Cash','Whish']},ALLK=['8K','9K','10K','12K','14K','18K','20K','21K','22K','24K'];
@@ -100,21 +101,96 @@ function pub(p){return sb.storage.from('photos').getPublicUrl(p).data.publicUrl}
 function uid(){return(window.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2)}
 function find(id){return S.items.filter(function(x){return x.id===id})[0]}
 
+/* ---------- interface language (English / Arabic) ---------- */
+var AR={'Start your free trial – 14 days':'ابدأ تجربتك المجانية – 14 يوماً','The simple app for jewelry shops':'التطبيق السهل لمحلات المجوهرات','Stock, sales, invoices and WhatsApp – on your phone.':'المخزون والمبيعات والفواتير وواتساب – على هاتفك.',
+'Stock by showcase & karat':'المخزون حسب الواجهة والعيار','Photos, weight, karat, condition. Totals in grams for each showcase, in real time.':'صور، وزن، عيار، حالة. مجموع الغرامات لكل واجهة مباشرة.','Invoices on WhatsApp':'فواتير على واتساب','Professional invoice with your logo, in Arabic, French or English, sent as an image.':'فاتورة احترافية مع شعارك بالعربية أو الفرنسية أو الإنكليزية، تُرسل كصورة.',
+'Fast sales':'بيع سريع','Several items on one invoice, cash + Whish, customer and seller saved.':'عدة قطع في فاتورة واحدة، نقداً وWhish، مع حفظ الزبون والبائع.','Journal & cash closing':'اليومية وإقفال الصندوق','Everything that happened today, and the cash count at night.':'كل ما حصل اليوم، وعدّ الصندوق مساءً.',
+'Stats & profit':'الإحصاءات والربح','Day, month, year. Profit with the gold price of the day.':'يوم، شهر، سنة. الربح حسب سعر الذهب اليومي.','Team & customers':'الفريق والزبائن','Owner, sellers and viewers. Customer history and WhatsApp messages.':'مالك، بائعون ومشاهدون. سجل الزبائن ورسائل واتساب.',
+'QR labels & inventory':'ملصقات QR والجرد','Print labels, scan a showcase, see what is missing.':'اطبع الملصقات، امسح الواجهة، واعرف ما ينقص.','Private & secure':'خاص وآمن','Each shop only sees its own data.':'كل محل يرى بياناته فقط.',
+'How it works':'كيف يعمل','1. Create your account and your shop.':'١. أنشئ حسابك ومحلك.','2. Add your logo, showcases and items.':'٢. أضف شعارك وواجهاتك وقطعك.','3. Invite your sellers and start selling.':'٣. ادعُ البائعين وابدأ البيع.',
+'Price':'السعر','14 days free':'14 يوماً مجاناً','Then a monthly subscription. No commitment.':'ثم اشتراك شهري بدون التزام.','Ask us on WhatsApp':'اسألنا عبر واتساب','Contact':'تواصل','← Home':'→ الرئيسية','WhatsApp support':'الدعم عبر واتساب','Subscribe':'اشترك',
+'Subscription ended – the shop is read-only. Contact us to renew.':'انتهى الاشتراك – المحل للقراءة فقط. تواصل معنا للتجديد.',
+'Sale':'بيع','Add another item':'إضافة قطعة أخرى','Payment':'الدفع','← Back to the sale':'→ العودة إلى البيع','Add an item':'إضافة قطعة','🔍 Type, karat, place, code…':'🔍 النوع، العيار، المكان، الرمز…','No other item in stock.':'لا توجد قطع أخرى في المخزون.','Enter the price of each item.':'أدخل سعر كل قطعة.','Saving…':'جارٍ الحفظ…',
+'+1 month':'+ شهر','+1 year':'+ سنة','+7 d trial':'+7 أيام تجربة','Expired':'منتهي','Jewelry stock, sales & invoices':'المخزون والمبيعات والفواتير','Email':'البريد الإلكتروني','Password':'كلمة المرور','Log in':'تسجيل الدخول','Forgot password?':'نسيت كلمة المرور؟','New here? Create an account':'جديد؟ أنشئ حساباً','Terms':'الشروط','Privacy':'الخصوصية',
+'Your name':'اسمك','I accept the':'أوافق على','Terms of use':'شروط الاستخدام','and the':'و','Privacy policy':'سياسة الخصوصية','Create account':'إنشاء حساب','I already have an account – Log in':'لدي حساب – تسجيل الدخول',
+'Forgot password':'نسيت كلمة المرور','Enter your email. You will receive a link to choose a new password.':'أدخل بريدك الإلكتروني، ستصلك رسالة لاختيار كلمة مرور جديدة.','Send the link':'إرسال الرابط','← Back to log in':'→ العودة لتسجيل الدخول',
+'Choose a new password':'اختر كلمة مرور جديدة','New password':'كلمة المرور الجديدة','Repeat it':'أعد كتابتها','Save the new password':'حفظ كلمة المرور',
+'Create my shop':'إنشاء متجري','Shop name':'اسم المحل','Shop code (if you have one)':'رمز المحل (إن وجد)','With a code, your shop is ready immediately. Without a code, your request is sent for approval.':'مع الرمز يصبح المحل جاهزاً فوراً. بدون رمز يُرسل الطلب للموافقة.',
+'Join a shop':'الانضمام إلى محل','Ask the shop owner for an invite code.':'اطلب رمز الدعوة من صاحب المحل.','Invite code':'رمز الدعوة','Join':'انضمام','Log out':'تسجيل الخروج','Check again':'تحقق مجدداً',
+'Your shop request was sent. It will be ready as soon as it is approved.':'تم إرسال طلب المحل، سيصبح جاهزاً فور الموافقة عليه.','This shop is suspended. Please contact GoldStock.':'هذا المحل موقوف. يرجى التواصل مع GoldStock.',
+'Exit':'خروج','Items':'القطع','Journal':'اليومية','Clients':'الزبائن','Stats':'إحصاءات','Shop':'المحل','Admin':'الإدارة','Add':'إضافة',
+'Gold in stock':'الذهب في المخزون','Items in stock':'القطع في المخزون','Sales today':'مبيعات اليوم','All places':'كل الأماكن','All karats':'كل العيارات','🔍 Search…':'🔍 بحث…','Filters':'فلترة','Type':'النوع','All types':'كل الأنواع','Condition':'الحالة','All':'الكل','Status':'الوضع','In stock':'في المخزون','Sold':'مباع','Reset all filters':'إعادة ضبط الفلاتر',
+'Labels':'ملصقات','Inventory':'جرد','Total weight':'الوزن الإجمالي','Nothing here.':'لا يوجد شيء.',' Tap ＋ to add an item.':' اضغط ＋ لإضافة قطعة.','SOLD OUT':'مباع','DELETED':'محذوف',
+'New item':'قطعة جديدة','Edit item':'تعديل القطعة','1 · Photo':'١ · الصورة','2 · Gold':'٢ · الذهب','3 · Location':'٣ · المكان','4 · Extra (optional)':'٤ · إضافات (اختياري)','Camera':'الكاميرا','Gallery':'المعرض','Karat':'العيار','Weight (g)':'الوزن (غ)','Format / size':'المقاس','Manage':'إدارة',
+'Purchase fees ($)':'مصاريف الشراء ($)','Material':'المادة','Notes':'ملاحظات','Save item':'حفظ القطعة','Cancel':'إلغاء','New':'جديد','Used':'مستعمل','Kasser':'كسر',
+'Ring':'خاتم','Necklace':'عقد','Bracelet':'إسوارة','Earrings':'حلق','Set':'طقم','Ounce':'أونصة','Lira':'ليرة','Half lira':'نصف ليرة','Quarter lira':'ربع ليرة','Other':'أخرى',
+'Locations':'الأماكن','New location':'مكان جديد','Add location':'إضافة مكان','Delete':'حذف','← Back':'→ رجوع',
+'Mark as sold':'تسجيل البيع','Details':'التفاصيل','Format':'المقاس','Weight':'الوزن','Location':'المكان','Entry date':'تاريخ الإدخال','Exit date':'تاريخ الخروج','Purchase fees':'مصاريف الشراء','Sold for':'سعر البيع','Invoice No.':'رقم الفاتورة','Sold by':'البائع/ة','Customer':'الزبون','Customer phone':'هاتف الزبون','Customer lives in':'مكان سكن الزبون',
+'Deleted':'تاريخ الحذف','Deleted by':'حُذف بواسطة','Reason':'السبب','Receipt / WhatsApp':'الفاتورة / واتساب','Undo sale':'إلغاء البيع','QR label':'ملصق QR','Edit':'تعديل','Total':'المجموع','Your name ':'اسمك','Customer name':'اسم الزبون','optional':'اختياري','Sale date':'تاريخ البيع','Confirm sale':'تأكيد البيع',
+'Delete item':'حذف القطعة','Why is it deleted?':'سبب الحذف؟','Deleted by (your name)':'حُذف بواسطة (اسمك)','Confirm delete':'تأكيد الحذف',
+'Daily journal':'اليومية','Date':'التاريخ','Items sold':'القطع المباعة','Sales total':'مجموع المبيعات','Weight sold':'الوزن المباع','Profit':'الربح','Items deleted':'القطع المحذوفة','Sold by karat':'المبيعات حسب العيار','No karat':'بدون عيار','Activity':'النشاط','ADDED':'إضافة','SOLD':'بيع','No activity on this day.':'لا نشاط في هذا اليوم.',
+'Backup':'نسخة احتياطية','Download the full stock list (all items, with photo links) as a file for Excel. Do it once a week.':'تحميل قائمة المخزون كاملة كملف Excel. افعل ذلك مرة في الأسبوع.','Export all items (CSV)':'تصدير كل القطع (CSV)',
+'Purchase price of the day':'سعر الشراء لليوم','Price per gram you pay for each karat on this day. Empty = the last price entered before this day is used.':'سعر الغرام الذي تدفعه لكل عيار في هذا اليوم. إذا ترك فارغاً يُستعمل آخر سعر مُدخل.','Fill other karats from 24K':'حساب باقي العيارات من عيار 24','Save prices of the day':'حفظ أسعار اليوم',
+'Cash closing':'إقفال الصندوق','Expected':'المتوقع','Counted':'المعدود','Difference':'الفرق','Note':'ملاحظة','Save closing':'حفظ الإقفال','Add expense':'إضافة مصروف','What':'البيان','Amount':'المبلغ',
+'Customers':'الزبائن','Message':'رسالة','🔍 Name, phone, city…':'🔍 الاسم، الهاتف، المدينة…','Purchases':'المشتريات','Total spent':'مجموع المشتريات','WhatsApp':'واتساب','History':'السجل','Message to customers':'رسالة إلى الزبائن','Send':'إرسال',
+'WhatsApp does not allow sending to everyone at once: tap Send for each customer (the message is ready, you just press send).':'واتساب لا يسمح بالإرسال للجميع دفعة واحدة: اضغط «إرسال» لكل زبون (الرسالة جاهزة).','No customer with a WhatsApp number yet.':'لا يوجد زبون برقم واتساب بعد.','No customers yet. Customer name and WhatsApp are saved when you sell an item.':'لا يوجد زبائن بعد. يُحفظ اسم الزبون ورقمه عند البيع.',
+'Statistics':'الإحصاءات','Day':'يوم','Month':'شهر','Year':'سنة','Today':'اليوم','Sales per day':'المبيعات اليومية','Sales per month':'المبيعات الشهرية','Sales · last 14 days':'المبيعات · آخر 14 يوماً','By karat':'حسب العيار','Sales':'المبيعات','Average sale price':'متوسط سعر البيع','New / Used / Kasser':'جديد / مستعمل / كسر','By seller':'حسب البائع','Current stock':'المخزون الحالي','No sales in this period.':'لا مبيعات في هذه الفترة.',
+'Shop settings':'إعدادات المحل','Logo':'الشعار','No logo yet':'لا يوجد شعار','Upload logo':'رفع الشعار','Remove':'إزالة','Shown at the top of the app and on invoices.':'يظهر أعلى التطبيق وعلى الفواتير.','Shop information':'معلومات المحل','Shop name (Arabic)':'اسم المحل (بالعربية)','Address':'العنوان','Shop phone':'هاتف المحل','WhatsApp country code':'رمز الدولة لواتساب','Currency':'العملة',
+'Invoice':'الفاتورة','Invoice language':'لغة الفاتورة','Thank-you line':'عبارة الشكر','Bottom line (policy)':'العبارة السفلية (السياسة)','Save':'حفظ','Karats':'العيارات','Locations (showcases)':'الأماكن (الواجهات)','Item types':'أنواع القطع','Payment methods':'طرق الدفع','Team':'الفريق','Loading…':'جارٍ التحميل…',
+'Invite someone':'دعوة شخص','Create code':'إنشاء رمز','Seller – add & sell':'بائع – إضافة وبيع','Viewer – see stock only':'مشاهد – المخزون فقط','Owner – full access':'مالك – صلاحيات كاملة','Owner':'مالك','Seller':'بائع','Viewer':'مشاهد',
+'Seller: add items, sell, invoices, journal. Viewer: sees the stock only (no prices, no customers). Each code works once, for 7 days.':'البائع: إضافة وبيع وفواتير ويومية. المشاهد: يرى المخزون فقط (بدون أسعار أو زبائن). كل رمز يُستعمل مرة واحدة خلال 7 أيام.','Send by WhatsApp':'إرسال عبر واتساب',
+'Only you see this page.':'هذه الصفحة تظهر لك فقط.','Create a shop code':'إنشاء رمز محل','Give this code to a jeweler: with it, their shop is active immediately. Each code works once.':'أعطِ هذا الرمز لصائغ ليصبح محله فعالاً فوراً. كل رمز يُستعمل مرة واحدة.','Note (optional)':'ملاحظة (اختياري)','Waiting for approval':'بانتظار الموافقة','No request.':'لا طلبات.','All shops':'كل المحلات','Codes':'الرموز','No code yet.':'لا رموز بعد.','Available':'متاح','Approve':'موافقة','Reject':'رفض','Suspend':'إيقاف','Reactivate':'إعادة تفعيل','Shop creation code':'رمز إنشاء محل',
+'Send invoice on WhatsApp':'إرسال الفاتورة عبر واتساب','Download invoice image':'تحميل صورة الفاتورة','Print invoice':'طباعة الفاتورة','Send as text message':'إرسال كرسالة نصية','Done (no message)':'تم (بدون رسالة)','Open WhatsApp chat':'فتح محادثة واتساب','Sent as an image. On a computer: it is copied, then paste it in the chat (Ctrl+V).':'تُرسل كصورة. على الكمبيوتر: تُنسخ، ثم الصقها في المحادثة (Ctrl+V).',
+'Label':'الملصق','Label size':'حجم الملصق','Width (mm)':'العرض (مم)','Height (mm)':'الارتفاع (مم)','Apply':'تطبيق','Print label':'طباعة الملصق','Share image (printer app)':'مشاركة الصورة (تطبيق الطابعة)','Jewelry tag':'ملصق مجوهرات','Small':'صغير','Medium':'وسط','Large':'كبير',
+'Inventory check':'الجرد','Found':'موجود','Missing':'ناقص','Scan with camera':'المسح بالكاميرا','Stop camera':'إيقاف الكاميرا','OK':'موافق','Nothing missing 🎉':'لا شيء ناقص 🎉',
+'Gold price unavailable':'سعر الذهب غير متوفر','Loading gold price…':'جارٍ تحميل سعر الذهب…','Gold 1 oz':'الذهب – أونصة','24K 1 g':'عيار 24 – غرام',
+'Wrong email or password.':'البريد أو كلمة المرور غير صحيحة.','Enter your name and email.':'أدخل اسمك وبريدك.','Password: at least 6 characters.':'كلمة المرور: 6 أحرف على الأقل.','Please accept the Terms and the Privacy policy.':'يرجى الموافقة على الشروط وسياسة الخصوصية.','Enter the shop name.':'أدخل اسم المحل.','Enter the invite code.':'أدخل رمز الدعوة.',
+'At least 6 characters.':'6 أحرف على الأقل.','The two passwords are different.':'كلمتا المرور غير متطابقتين.','Please add a photo.':'يرجى إضافة صورة.','Please enter the weight.':'يرجى إدخال الوزن.','Please choose the karat.':'يرجى اختيار العيار.','Please choose the location.':'يرجى اختيار المكان.','Enter the amount paid.':'أدخل المبلغ المدفوع.','Write who sold this item.':'اكتب اسم البائع.','Write the reason.':'اكتب السبب.','Write who deletes this item.':'اكتب من يحذف القطعة.','The shop name is required.':'اسم المحل مطلوب.',
+'Item added':'تمت إضافة القطعة','Changes saved':'تم حفظ التعديلات','Sold':'تم البيع','Saved':'تم الحفظ','Added':'تمت الإضافة','Done':'تم','Moved':'تم النقل','Closing saved':'تم حفظ الإقفال','Logo saved':'تم حفظ الشعار','Location added':'تمت إضافة المكان','Password changed':'تم تغيير كلمة المرور','Item deleted':'تم حذف القطعة','Uploading…':'جارٍ الرفع…','Unknown code':'رمز غير معروف','Item not found':'القطعة غير موجودة',
+'Preparing invoice… tap again':'جارٍ تحضير الفاتورة… اضغط مجدداً','Invoice copied – paste it in the chat (Ctrl+V)':'تم نسخ الفاتورة – الصقها في المحادثة (Ctrl+V)','Invoice downloaded – attach it in the chat (📎)':'تم تحميل الفاتورة – أرفقها في المحادثة (📎)','Camera not available – type the codes instead':'الكاميرا غير متاحة – اكتب الرموز يدوياً',
+'Keep at least one':'اترك عنصراً واحداً على الأقل','Keep at least one karat':'اترك عياراً واحداً على الأقل','Already in the list':'موجود في القائمة','This location already exists.':'هذا المكان موجود.','Add 24K in Shop settings to use this.':'أضف عيار 24 في إعدادات المحل لاستعمال هذا.','Enter the 24K price first.':'أدخل سعر عيار 24 أولاً.',
+'Remove this person from the shop?':'إزالة هذا الشخص من المحل؟','Remove the logo?':'إزالة الشعار؟','Delete this item for good?':'حذف هذه القطعة نهائياً؟','or type the code from the label (e.g. A1B2C3)':'أو اكتب الرمز الموجود على الملصق','e.g. Saad Jewelry':'مثال: مجوهرات سعد','Street, city':'الشارع، المدينة','gold plated':'مطلي بالذهب','size 54, 45 cm':'مقاس 54، 45 سم','e.g. Showcase 3':'مثال: واجهة 3','e.g. Chain':'مثال: سلسلة','e.g. Card':'مثال: بطاقة','Your name':'اسمك','e.g. Bijouterie X, Tripoli':'مثال: مجوهرات س، طرابلس',
+'Draft – to be checked by a lawyer before selling the service.':'مسودة – يجب أن يراجعها محامٍ قبل بيع الخدمة.','(you)':'(أنت)','(no name)':'(بدون اسم)','Labels ':'ملصقات'};
+var ARP=[[/^Free trial: (\d+) days? left\.$/,'التجربة المجانية: بقي $1 يوم.'],[/^Subscription ends in (\d+) days?\.$/,'ينتهي الاشتراك خلال $1 يوم.'],[/^Payments: (.+) · missing (.+)$/,'المدفوع: $1 · ناقص $2'],[/^Payments: (.+) · too much (.+)$/,'المدفوع: $1 · زائد $2'],
+ [/^Payments \((.+)\) must equal the total \((.+)\)\.$/,'المدفوعات ($1) يجب أن تساوي المجموع ($2).'],[/^This invoice has (\d+) items\. Undo the whole sale\?$/,'هذه الفاتورة فيها $1 قطع. إلغاء البيع كاملاً؟'],[/^(\d+) items? in stock$/,'$1 قطعة في المخزون'],[/^(\d+) items? sold$/,'$1 قطعة مباعة'],[/^(\d+) items?$/,'$1 قطعة'],[/^Sold today · (.+)$/,'مباع اليوم · $1'],[/^Paid (.+)$/,'مدفوع $1'],[/^Profit \((\d+) without price\)$/,'الربح ($1 بدون سعر)'],
+ [/^Items added \((.+)\)$/,'القطع المضافة ($1)'],[/^Sold by (.+)$/,'بيعت بواسطة $1'],[/^(\d+) customers$/,'$1 زبون'],[/^Saved by (.+) · (.+)$/,'حُفظ بواسطة $1 · $2'],[/^Opening (.+) \(in the drawer this morning\)$/,'رصيد $1 الافتتاحي (في الدرج صباحاً)'],
+ [/^Expenses paid from (.+)$/,'مصاريف مدفوعة من $1'],[/^Waiting for approval \((\d+)\)$/,'بانتظار الموافقة ($1)'],[/^All shops \((\d+)\)$/,'كل المحلات ($1)'],[/^Missing \((\d+)\)$/,'ناقص ($1)'],[/^Found \((\d+)\)$/,'موجود ($1)'],
+ [/^In the wrong place \((\d+)\)$/,'في المكان الخطأ ($1)'],[/^Scanned but not in stock \((\d+)\)$/,'ممسوح لكنه غير موجود في المخزون ($1)'],[/^Move to (.+)$/,'نقل إلى $1'],[/^Send invoice on WhatsApp to (.+)$/,'إرسال الفاتورة عبر واتساب إلى $1'],[/^Invite code · (.+)$/,'رمز الدعوة · $1'],
+ [/^(.+) \((\$|.)\)$/,null],[/ · (\d+) purchases?/,' · $1 عمليات شراء'],[/ · last /,' · آخر '],[/ · (\d+) people · (\d+) items · /,' · $1 أشخاص · $2 قطعة · '],[/^Used · (.*)$/,'مستعمل · $1'],[/^(\d+) in stock /,'$1 في المخزون '],[/ vs (last month|last year|the day before)$/,function(m,a){return' مقارنة ب'+{'last month':'الشهر الماضي','last year':'السنة الماضية','the day before':'اليوم السابق'}[a]}]];
+var UL='en';try{UL=localStorage.getItem('gs_ui')||'en'}catch(e){}
+function trS(t){if(UL!=='ar'||!t)return t;var k=t.trim();if(!k)return t;var lead=t.match(/^\s*/)[0],trail=t.match(/\s*$/)[0];
+ if(AR[k])return lead+AR[k]+trail;
+ var m=k.match(/^([^A-Za-z0-9؀-ۿ]*)(.*?)\s*(✓|…)?$/);if(m&&m[2]&&AR[m[2]])return lead+(m[1].trim()?m[1].trim()+' ':'')+AR[m[2]]+(m[3]?' '+m[3]:'')+trail;
+ if(k.indexOf(' · ')>0){var parts=k.split(' · '),any=false;parts=parts.map(function(x){if(AR[x]){any=true;return AR[x]}var y=x;ARP.forEach(function(p){if(p[1]!==null&&p[0].test(y))y=y.replace(p[0],p[1])});if(y!==x)any=true;return y});if(any){k=parts.join(' · ');t=lead+k+trail}}
+ var o=k,ch=false;ARP.forEach(function(p){if(p[1]===null)return;if(p[0].test(o)){o=o.replace(p[0],p[1]);ch=true}});return ch?lead+o+trail:t}
+function trDom(root){if(UL!=='ar')return;var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n,a=[];while(n=w.nextNode())a.push(n);
+ a.forEach(function(n){var p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName))return;var v=trS(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v});
+ [].forEach.call(root.querySelectorAll?root.querySelectorAll('[placeholder],option'):[],function(e){if(e.placeholder){var v=trS(e.placeholder);if(v!==e.placeholder)e.placeholder=v}})}
+var trQ=false;new MutationObserver(function(){if(UL!=='ar'||trQ)return;trQ=true;requestAnimationFrame(function(){trQ=false;trDom(document.body)})}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+(function(){var c=window.confirm,a=window.alert;window.confirm=function(m){return c.call(window,trS(String(m)))};window.alert=function(m){return a.call(window,trS(String(m)))}})();
+function applyUI(){document.documentElement.dir=UL==='ar'?'rtl':'ltr';document.documentElement.lang=UL}
+function setUI(l){UL=l;try{localStorage.setItem('gs_ui',l)}catch(e){}applyUI();if(S.shop&&$('body'))main();else start()}
+function uiBtn(){return'<button onclick="setUI(\''+(UL==='ar'?'en':'ar')+'\')" style="border:1px solid var(--line);background:var(--card);border-radius:99px;padding:4px 10px;font-size:13px;color:var(--ink);cursor:pointer">'+(UL==='ar'?'EN':'ع')+'</button>'}
+applyUI();
+
 /* ---------- start / account ---------- */
-function start(){sb.auth.getSession().then(function(r){if(r.data.session)enter(r.data.session);else login()})}
+function start(){sb.auth.getSession().then(function(r){if(r.data.session){if(RECOV)return newPw();enter(r.data.session)}else landing()})}
+sb.auth.onAuthStateChange(function(ev){if(ev==='PASSWORD_RECOVERY'){RECOV=true;newPw()}});
 start();
-function brand(){return'<div style="text-align:center;margin-bottom:6px"><div style="font-size:46px;line-height:1">👑</div><h1 style="font-size:30px;margin-top:6px">GoldStock</h1><p class="muted">Jewelry stock, sales &amp; invoices</p></div>'}
+function brand(){return'<div style="text-align:right">'+uiBtn()+'</div><div style="text-align:center;margin-bottom:6px"><div style="font-size:46px;line-height:1">👑</div><h1 style="font-size:30px;margin-top:6px">GoldStock</h1><p class="muted">Jewelry stock, sales &amp; invoices</p></div>'}
 function login(msg,up){
  $('app').innerHTML='<div class="pad" style="display:flex;flex-direction:column;justify-content:center">'+brand()+
  (up?'<label>Your name</label><input id="nm" autocomplete="name">':'')+
  '<label>Email</label><input id="em" type="email" autocomplete="username"><label>Password</label><input id="pw" type="password" autocomplete="'+(up?'new-password':'current-password')+'" onkeydown="if(event.key===\'Enter\')'+(up?'doSignup()':'doLogin()')+'">'+
  '<div class="err" id="ler">'+esc(msg||'')+'</div>'+
+ (up?'<label style="display:flex;gap:8px;align-items:flex-start;text-transform:none;letter-spacing:0;font-size:13px;margin-top:12px"><input type="checkbox" id="acc" style="width:auto;margin-top:2px"><span>I accept the <a href="#" onclick="legal(\'terms\');return false" style="color:var(--gold)">Terms of use</a> and the <a href="#" onclick="legal(\'privacy\');return false" style="color:var(--gold)">Privacy policy</a></span></label>':'')+
  (up?'<button class="btn gold" onclick="doSignup()">Create account</button><button class="link" onclick="login(\'\',false)">I already have an account – Log in</button>':
- '<button class="btn" onclick="doLogin()">Log in</button><button class="link" onclick="login(\'\',true)">New here? Create an account</button>')+'</div>'}
+ '<button class="btn" onclick="doLogin()">Log in</button><button class="link" onclick="forgot()">Forgot password?</button><button class="link" style="margin-top:6px" onclick="login(\'\',true)">New here? Create an account</button>')+
+ '<button class="link" onclick="landing()">← Home</button><p class="muted" style="text-align:center;font-size:12px;margin-top:18px"><a href="#" onclick="legal(\'terms\');return false" style="color:var(--muted)">Terms</a> · <a href="#" onclick="legal(\'privacy\');return false" style="color:var(--muted)">Privacy</a> · <a href="#" onclick="support();return false" style="color:var(--muted)">Contact</a></p></div>'}
 function doLogin(){var e=$('em').value.trim(),p=$('pw').value;if(!e||!p)return;
  sb.auth.signInWithPassword({email:e,password:p}).then(function(r){if(r.error)login('Wrong email or password.',false);else enter(r.data.session)})}
 function doSignup(){var n=$('nm').value.trim(),e=$('em').value.trim(),p=$('pw').value;
- if(!n||!e)return $('ler').textContent='Enter your name and email.';if(p.length<6)return $('ler').textContent='Password: at least 6 characters.';
+ if(!n||!e)return $('ler').textContent='Enter your name and email.';if(!$('acc').checked)return $('ler').textContent='Please accept the Terms and the Privacy policy.';if(p.length<6)return $('ler').textContent='Password: at least 6 characters.';
  sb.auth.signUp({email:e,password:p,options:{data:{name:n}}}).then(function(r){if(r.error)return $('ler').textContent=r.error.message;
   if(r.data.session)enter(r.data.session);else login('Account created. Confirm your email, then log in.',false)})}
 async function enter(session){S.user=session.user;S.uname=(session.user.user_metadata||{}).name||'';
@@ -124,7 +200,7 @@ async function enter(session){S.user=session.user;S.uname=(session.user.user_met
  if(!m.data)return onboard();
  S.me=m.data;S.role=m.data.role;S.admin=S.role!=='viewer';S.owner=S.role==='owner';S.tab='items';
  var sh=await sb.from('shops').select('*').eq('id',m.data.shop_id).single();if(sh.error)return login('Error: '+sh.error.message,false);
- S.shop=sh.data;if(S.shop.status&&S.shop.status!=='active')return waitScreen(S.shop.status);applyShop();await loadLogo();
+ S.shop=sh.data;if(S.shop.status&&S.shop.status!=='active')return waitScreen(S.shop.status);S.ro=S.admin&&subInfo().expired;applyShop();await loadLogo();
  await Promise.all([load(),loadRates()]);main();openHash();listen();goldTick();clearInterval(S.gt);S.gt=setInterval(goldTick,60000)}
 function onboard(msg){
  $('app').innerHTML='<div class="pad">'+brand()+'<div class="err">'+esc(msg||'')+'</div>'+
@@ -138,19 +214,50 @@ async function doCreate(){var n=$('sn').value.trim();if(!n)return onboard('Enter
  var r=await sb.rpc('create_shop',{p_name:n,p_my_name:$('on1').value.trim(),p_code:$('scd').value.trim()||null});if(r.error)return onboard(r.error.message);start()}
 async function doJoin(){var c=$('ic').value.trim();if(!c)return onboard('Enter the invite code.');
  var r=await sb.rpc('join_shop',{p_code:c,p_my_name:$('on2').value.trim()});if(r.error)return onboard(r.error.message);start()}
-function logout(){clearInterval(S.gt);if(S.timer)clearTimeout(S.timer);sb.removeAllChannels();sb.auth.signOut().then(function(){S.items=[];S.shop=null;S.role='';S.admin=S.owner=S.super=false;LOGO='';login()})}
+function logout(){clearInterval(S.gt);if(S.timer)clearTimeout(S.timer);sb.removeAllChannels();sb.auth.signOut().then(function(){S.items=[];S.shop=null;S.role='';S.admin=S.owner=S.super=S.ro=false;LOGO='';landing()})}
 function applyShop(){var c=S.shop.cfg||{};T=(c.types&&c.types.length?c.types:DEF.types).slice();K=(c.karats&&c.karats.length?c.karats:DEF.karats).slice();
  LF=(c.locations||DEF.locations).slice();PM=(c.payments&&c.payments.length?c.payments:DEF.payments).slice();document.title=S.shop.name+' · GoldStock'}
 function loadLogo(){LOGO='';if(!S.shop.logo_path)return Promise.resolve();
  return fetch(pub(S.shop.logo_path)).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){return new Promise(function(res){var f=new FileReader();f.onload=function(){LOGO=f.result;res()};f.readAsDataURL(b)})}).catch(function(){LOGO=''})}
 
+/* ---------- password reset & legal ---------- */
+function forgot(msg){
+ $('app').innerHTML='<div class="pad" style="display:flex;flex-direction:column;justify-content:center">'+brand()+'<h2>Forgot password</h2><p class="muted" style="margin-top:4px">Enter your email. You will receive a link to choose a new password.</p>'+
+ '<label>Email</label><input id="fem" type="email" autocomplete="username"><div class="err" id="fer">'+esc(msg||'')+'</div>'+
+ '<button class="btn gold" onclick="doForgot()">Send the link</button><button class="link" onclick="login()">← Back to log in</button></div>'}
+async function doForgot(){var e=$('fem').value.trim();if(!e)return;
+ var r=await sb.auth.resetPasswordForEmail(e,{redirectTo:location.origin+location.pathname});
+ if(r.error)return $('fer').textContent=r.error.message;
+ $('fer').style.color='var(--green)';$('fer').textContent='Done. If this email has an account, a link was sent. Check your inbox (and spam).'}
+function newPw(msg){
+ $('app').innerHTML='<div class="pad" style="display:flex;flex-direction:column;justify-content:center">'+brand()+'<h2>Choose a new password</h2>'+
+ '<label>New password</label><input id="np1" type="password" autocomplete="new-password"><label>Repeat it</label><input id="np2" type="password" autocomplete="new-password" onkeydown="if(event.key===\'Enter\')doNewPw()">'+
+ '<div class="err" id="ner">'+esc(msg||'')+'</div><button class="btn gold" onclick="doNewPw()">Save the new password</button></div>'}
+async function doNewPw(){var a=$('np1').value,b=$('np2').value;if(a.length<6)return $('ner').textContent='At least 6 characters.';if(a!==b)return $('ner').textContent='The two passwords are different.';
+ var r=await sb.auth.updateUser({password:a});if(r.error)return $('ner').textContent=r.error.message;RECOV=false;toast('Password changed ✓');start()}
+var LEGAL={terms:{t:'Terms of use',b:['GoldStock is a service to manage jewelry stock, sales and invoices. By creating an account you agree to these terms.',
+ 'The shop owner is responsible for the accounts they invite, for the data they enter (items, prices, customers) and for respecting the laws of their country (tax, invoices, consumer rights).',
+ 'You must keep your password secret. Do not share accounts. Tell us if you think an account was used without permission.',
+ 'We do our best to keep the service available and the data safe, but we cannot guarantee that the service will never be interrupted. Export your data regularly (Journal → Export).',
+ 'We may suspend a shop that does not respect these terms or does not pay its subscription. The shop can export its data before the account is closed.',
+ 'These terms may change. Important changes will be announced in the app.']},
+ privacy:{t:'Privacy policy',b:['We store: your name and email (for your account), the shop information, the items, sales, and the customer details entered by the shop (name, phone, city).',
+ 'This data is used only to provide GoldStock to your shop. It is not sold and not shared with other shops. Each shop only sees its own data.',
+ 'Data is hosted by Supabase (database and photos) and the app by GitHub Pages. Gold prices come from gold-api.com (no personal data is sent).',
+ 'The shop owner is responsible for informing its customers that their name and phone are recorded, and must delete them if a customer asks.',
+ 'You can ask us to delete your account and your shop data at any time.',
+ 'Contact: '+'support@goldstock.app (to be replaced)']}};
+function legal(k){var d=LEGAL[k],m=document.createElement('div');m.className='modal';m.id='legal';
+ m.innerHTML='<div class="in"><button class="btn alt" style="margin:0 0 8px" onclick="$(\'legal\').remove()">← Back</button><h2>'+d.t+'</h2><p class="warn">Draft – to be checked by a lawyer before selling the service.</p>'+
+ d.b.map(function(p,j){return'<p style="margin-top:12px;line-height:1.5">'+(j+1)+'. '+esc(p)+'</p>'}).join('')+'</div>';document.body.appendChild(m)}
+
 /* ---------- data ---------- */
 function load(){
- var q=S.admin?sb.from('items').select('*, items_private(fees, sold_price, paid, sold_by, customer_name, customer_phone, customer_city)'):sb.from('items').select('*');
+ var q=S.admin?sb.from('items').select('*, items_private(fees, sold_price, paid, sold_by, customer_name, customer_phone, customer_city, invoice_no, sale_id)'):sb.from('items').select('*');
  return q.order('added_at',{ascending:false}).then(function(r){
   if(r.error){S.err=r.error.message;return}
   S.err=null;
-  S.items=r.data.map(function(i){var p=i.items_private;p=Array.isArray(p)?p[0]:p;['fees','sold_price','paid','sold_by','customer_name','customer_phone','customer_city'].forEach(function(k){i[k]=p?p[k]:null});i.url=pub(i.photo_path);return i})})}
+  S.items=r.data.map(function(i){var p=i.items_private;p=Array.isArray(p)?p[0]:p;['fees','sold_price','paid','sold_by','customer_name','customer_phone','customer_city','invoice_no','sale_id'].forEach(function(k){i[k]=p?p[k]:null});i.url=pub(i.photo_path);return i})})}
 function locList(){return LF.slice()}
 function allLocs(){var a=locList();S.items.forEach(function(i){if(i.loc&&a.indexOf(i.loc)<0)a.push(i.loc)});return a}
 function listen(){
@@ -164,10 +271,10 @@ function refresh(){
 
 /* ---------- layout ---------- */
 function main(){
- var tabs=[['items','Items','📦']];if(S.admin)tabs.push(['add','Add','➕'],['journal','Journal','📒']);if(S.owner)tabs.push(['stats','Stats','📊'],['settings','Shop','⚙️']);if(S.super)tabs.push(['admin','Admin','🛡']);
- $('app').innerHTML='<div class="top">'+(LOGO?'<img src="'+LOGO+'" alt="" class="logo">':'<b style="font-family:Georgia,serif;font-style:italic">'+esc(S.shop.name)+'</b>')+'<span id="live" class="dot"></span><button onclick="logout()">Exit</button></div><div id="gold" class="gold"></div>'+
- '<div class="pad" id="body"></div>'+(tabs.length>1?'<div class="tabs">'+tabs.map(function(t){return'<button class="'+(S.tab===t[0]?'on':'')+'" onclick="go(\''+t[0]+'\')"><i>'+t[2]+'</i>'+t[1]+'</button>'}).join('')+'</div>':'')+(S.admin&&S.tab==='items'?'<button class="fab" onclick="go(\'add\')" aria-label="Add item">+</button>':'');
- setLive();showGold();if(S.err)$('body').innerHTML='<p class="err">'+esc(S.err)+'</p>';else({items:vItems,add:vAdd,journal:vJournal,stats:vStats,settings:vSettings,admin:vAdmin}[S.tab]||vItems)()}
+ var tabs=[['items','Items','📦']];if(S.admin)tabs.push(['journal','Journal','📒'],['clients','Clients','👥']);if(S.owner)tabs.push(['stats','Stats','📊'],['settings','Shop','⚙️']);if(S.super)tabs.push(['admin','Admin','🛡']);
+ $('app').innerHTML='<div class="top">'+(LOGO?'<img src="'+LOGO+'" alt="" class="logo">':'<b style="font-family:Georgia,serif;font-style:italic">'+esc(S.shop.name)+'</b>')+'<span id="live" class="dot"></span><span style="display:flex;gap:10px;align-items:center"><button onclick="support()" title="WhatsApp support" style="font-size:17px">💬</button>'+uiBtn()+'<button onclick="logout()">Exit</button></span></div>'+subBanner()+'<div id="gold" class="gold"></div>'+
+ '<div class="pad" id="body"></div>'+(tabs.length>1?'<div class="tabs">'+tabs.map(function(t){return'<button class="'+(S.tab===t[0]?'on':'')+'" onclick="go(\''+t[0]+'\')"><i>'+t[2]+'</i>'+t[1]+'</button>'}).join('')+'</div>':'')+(S.admin&&!S.ro&&S.tab==='items'?'<button class="fab" onclick="go(\'add\')" aria-label="Add item">+</button>':'');
+ setLive();showGold();if(S.err)$('body').innerHTML='<p class="err">'+esc(S.err)+'</p>';else({items:vItems,add:vAdd,journal:vJournal,clients:vClients,stats:vStats,settings:vSettings,admin:vAdmin}[S.tab]||vItems)()}
 function go(t){S.rdirty=false;if(t==='add'){S.edit=null;S.photo=null}S.tab=t;main()}
 
 /* ---------- items (home) ---------- */
@@ -199,7 +306,7 @@ function draw(){
  var f=S.f,q=f.q.toLowerCase();dash();
  var a=S.items.filter(function(i){return i.status!=='deleted'&&(!f.type||i.type===f.type)&&(!f.k||i.karat===f.k)&&(!f.c||(i.cond||'new')===f.c)&&(!f.loc||i.loc===f.loc)&&(!f.st||i.status===f.st)&&
  (!q||[i.type,i.karat,i.cond,i.fmt,i.material,i.loc,i.notes].join(' ').toLowerCase().indexOf(q)>=0)});
- S.shown=a.map(function(i){return i.id});$('count').innerHTML=(S.admin&&a.length?'<button class="chip" style="float:right;padding:5px 12px;font-size:13px" onclick="printShown()">🏷 Print labels</button>':'')+a.length+' item'+(a.length===1?'':'s')+(f.st==='stock'?' in stock':f.st==='sold'?' sold':'');
+ S.shown=a.map(function(i){return i.id});$('count').innerHTML=(S.admin?'<span style="float:right">'+(a.length?'<button class="chip" style="padding:5px 12px;font-size:13px" onclick="printShown()">🏷 Labels</button> ':'')+'<button class="chip" style="padding:5px 12px;font-size:13px" onclick="invStart()">📷 Inventory</button></span>':'')+a.length+' item'+(a.length===1?'':'s')+(f.st==='stock'?' in stock':f.st==='sold'?' sold':'');
  var tw=0,h='';
  K.concat(['']).forEach(function(k){var g=a.filter(function(i){return(i.karat||'')===k});if(!g.length)return;
   var w=0;g.forEach(function(i){w+=Number(i.weight)||0});tw+=w;
@@ -284,42 +391,71 @@ function detail(id){
  '<div class="big"><img src="'+i.url+'">'+(sold?'<div class="band" style="font-size:26px;padding:10px 0">SOLD OUT</div>':gone?'<div class="band" style="font-size:26px;padding:10px 0;background:#555">DELETED</div>':'')+'</div>'+
  '<div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0 6px"><div><span class="tag" style="color:#fff;font-size:14px;padding:4px 12px;background:'+(KC[i.karat]||'#999')+'">'+esc(i.karat||'?')+'</span> <b style="font-size:17px">'+esc(i.type)+'</b></div><b style="font-size:26px">'+esc(i.weight)+' g</b></div>'+
  '<div class="muted">📍 '+esc(i.loc||'-')+' · '+cl(i.cond)+'</div>'+
- (S.admin&&!gone?'<div id="sellbox">'+(sold?'':'<button class="btn gold" style="padding:16px;font-size:17px" onclick="sellForm(\''+id+'\')">💰 Mark as sold</button>')+'</div>':'')+
+ (S.admin&&!S.ro&&!gone?'<div id="sellbox">'+(sold?'':'<button class="btn gold" style="padding:16px;font-size:17px" onclick="cartOpen(\''+id+'\')">💰 Mark as sold</button>')+'</div>':'')+
  '<h2 style="margin-top:18px;font-size:18px">Details</h2>'+
  kv('Type',i.type)+kv('Karat',i.karat||'-')+kv('Condition',cl(i.cond))+kv('Format',i.fmt||'-')+kv('Weight',i.weight+' g')+kv('Material',i.material||'-')+kv('Location',i.loc||'-')+
  kv('Entry date',localDate(i.added_at)+' · '+tm(i.added_at))+(i.notes?kv('Notes',i.notes):'')+
  (sold?kv('Exit date',i.sold_date+' · '+tm(i.sold_at)):'')+
- (S.admin?kv('Purchase fees',money(i.fees))+(sold?kv('Sold for',money(i.sold_price))+payKv(i,kv)+kv('Sold by',i.sold_by||'-')+(i.customer_name?kv('Customer',i.customer_name):'')+(i.customer_phone?kv('Customer phone',i.customer_phone):'')+(i.customer_city?kv('Customer lives in',i.customer_city):''):''):'')+
+ (S.admin?kv('Purchase fees',money(i.fees))+(sold?kv('Sold for',money(i.sold_price))+payKv(i,kv)+(i.invoice_no?kv('Invoice No.',ino(i)):'')+kv('Sold by',i.sold_by||'-')+(i.customer_name?kv('Customer',i.customer_name):'')+(i.customer_phone?kv('Customer phone',i.customer_phone):'')+(i.customer_city?kv('Customer lives in',i.customer_city):''):''):'')+
  (gone?kv('Deleted',localDate(i.deleted_at)+' · '+tm(i.deleted_at))+kv('Deleted by',i.deleted_by||'-')+kv('Reason',i.delete_reason||'-'):'')+
- (S.admin&&!gone?(sold?'<button class="btn gold" onclick="receipt(\''+id+'\')">🧾 Receipt / WhatsApp</button><button class="btn alt" onclick="unsell(\''+id+'\')">Undo sale</button>':'')+
+ (S.admin&&!gone?(sold?'<button class="btn gold" onclick="receipt(\''+id+'\')">🧾 Receipt / WhatsApp</button>'+(S.ro?'':'<button class="btn alt" onclick="unsell(\''+id+'\')">Undo sale</button>')+'':'')+
  '<button class="btn alt" onclick="labelView(\''+id+'\')">🏷 QR label</button>'+
- '<button class="btn alt" onclick="editI(\''+id+'\')">Edit</button><div id="delbox"><button class="btn red" onclick="delForm(\''+id+'\')">Delete</button></div>':'')+'</div>';
+ (S.ro?'':'<button class="btn alt" onclick="editI(\''+id+'\')">Edit</button><div id="delbox"><button class="btn red" onclick="delForm(\''+id+'\')">Delete</button></div>'):'')+'</div>';
  document.body.appendChild(m)}
 function closeM(){var m=$('mod');if(m)m.remove()}
 function pays(i){var p=i.paid||{},a=[];Object.keys(p).forEach(function(k){if(Number(p[k]))a.push([k,Number(p[k])])});return a}
 function payKv(i,kv){return pays(i).map(function(p){return kv('Paid '+p[0],money(p[1]))}).join('')}
-function sumPay(){var t=0;PM.forEach(function(m,j){t+=parseFloat($('pm_'+j).value)||0});$('stt').textContent=money(t)}
-function sellForm(id){var i=find(id),cur=(S.shop.currency||'$');
- $('sellbox').innerHTML='<div class="filters">'+PM.map(function(m,j){return'<div><label>'+esc(m)+' ('+esc(cur)+')</label><input id="pm_'+j+'" type="number" step="0.01" inputmode="decimal" oninput="sumPay()"></div>'}).join('')+'</div>'+
- '<div class="kv"><span>Total</span><b id="stt"></b></div>'+
- '<label>Sold by</label>'+(sellers().length?'<div class="chips wrap">'+sellers().map(function(n){return'<button type="button" class="chip" onclick="$(\'sby\').value=this.textContent;[].forEach.call(this.parentNode.children,function(b){b.classList.remove(\'on\')});this.classList.add(\'on\')">'+esc(n)+'</button>'}).join('')+'</div>':'')+
- '<input id="sby" autocomplete="name" placeholder="Your name" style="margin-top:6px" value="'+esc((S.me&&S.me.name)||'')+'">'+
- '<div class="row"><div><label>Customer name</label><input id="scn" placeholder="optional"></div><div><label>WhatsApp</label><input id="scp" type="tel" inputmode="tel" placeholder="71 123 456"></div></div>'+
- '<label>Customer lives in</label><input id="scc" placeholder="optional" dir="auto">'+
- '<label>Sale date</label><input id="sd" type="date" value="'+today()+'"><div class="err" id="er"></div>'+
- '<button class="btn gold" onclick="sell(\''+id+'\')">Confirm sale</button>';sumPay()}
-async function sell(id){var paid={},t=0,any=false,by=$('sby').value.trim();
- PM.forEach(function(m,j){var v=parseFloat($('pm_'+j).value);if(!isNaN(v)){any=true;if(v){paid[m]=v;t+=v}}});
- if(!any)return $('er').textContent='Enter the amount paid.';
- if(!by)return $('er').textContent='Write who sold this item.';
- var p=Math.round(t*100)/100;
- var r=await sb.from('items').update({status:'sold',sold_date:$('sd').value||today(),sold_at:new Date().toISOString()}).eq('id',id);
- if(!r.error)r=await sb.from('items_private').upsert({item_id:id,shop_id:S.shop.id,sold_price:p,paid:paid,sold_by:by,customer_name:$('scn').value.trim()||null,customer_phone:$('scp').value.trim()||null,customer_city:$('scc').value.trim()||null},{onConflict:'item_id'});
- if(r.error)return $('er').textContent='Error: '+r.error.message;
- await load();main();receipt(id);toast("Sold ✓")}
-async function unsell(id){
- var r=await sb.from('items').update({status:'stock',sold_date:null,sold_at:null}).eq('id',id);
- if(!r.error)r=await sb.from('items_private').upsert({item_id:id,shop_id:S.shop.id,sold_price:null,paid:null,sold_by:null,customer_name:null,customer_phone:null,customer_city:null},{onConflict:'item_id'});
+/* ---------- cart: several items on one invoice ---------- */
+function saleItems(i){return i&&i.sale_id?S.items.filter(function(x){return x.sale_id===i.sale_id}):(i?[i]:[])}
+function salePays(L){var t={};L.forEach(function(i){pays(i).forEach(function(p){t[p[0]]=(t[p[0]]||0)+p[1]})});return Object.keys(t).map(function(k){return[k,Math.round(t[k]*100)/100]})}
+function cartOpen(id){S.cart={ids:[id],pr:{},pay:{},touched:false,f:{sd:today(),sby:(S.me&&S.me.name)||''}};cartView()}
+function cartSave(){var c=S.cart;if(!$('cartb'))return;c.ids.forEach(function(id,j){var e=$('cp_'+j);if(e)c.pr[id]=e.value});
+ PM.forEach(function(m,j){var e=$('pm_'+j);if(e)c.pay[m]=e.value});['sby','scn','scp','scc','sd'].forEach(function(k){var e=$(k);if(e)c.f[k]=e.value})}
+function cartModal(){var m=$('mod');if(!m){m=document.createElement('div');m.className='modal';m.id='mod';document.body.appendChild(m)}S.openId=null;return m}
+function cartView(){var c=S.cart,cur=S.shop.currency||'$',m=cartModal();
+ m.innerHTML='<div class="in" id="cartb"><button class="btn alt" style="margin:0 0 8px" onclick="closeM()">← Back</button><h2>🛒 Sale</h2>'+
+ c.ids.map(function(id,j){var i=find(id);return'<div class="ev" style="display:flex;gap:10px;align-items:center"><img src="'+i.url+'" style="width:52px;height:52px;object-fit:cover;border-radius:8px;flex:none"><div style="flex:1;min-width:0"><b>'+esc(i.type)+'</b> '+kpill(i.karat)+'<br><span class="muted">'+i.weight+' g · 📍 '+esc(i.loc||'-')+'</span></div>'+
+  '<input id="cp_'+j+'" type="number" step="0.01" inputmode="decimal" placeholder="Price" value="'+esc(c.pr[id]||'')+'" oninput="cartSum()" style="width:110px;flex:none;text-align:right">'+
+  (c.ids.length>1?'<button class="chip" style="flex:none;padding:6px 10px;color:var(--red)" onclick="cartDel('+j+')">✕</button>':'')+'</div>'}).join('')+
+ '<button class="chip" style="margin-top:10px" onclick="cartSave();cartPick()">＋ Add another item</button>'+
+ '<div class="kv" style="margin-top:12px;font-size:17px"><span style="color:var(--ink);font-weight:700">Total</span><b id="ctot" style="font-size:22px"></b></div>'+
+ '<label>Payment</label><div class="filters" style="margin-top:0">'+PM.map(function(p,j){return'<div><label style="margin-top:2px">'+esc(p)+' ('+esc(cur)+')</label><input id="pm_'+j+'" type="number" step="0.01" inputmode="decimal" value="'+esc(c.pay[p]||'')+'" oninput="S.cart.touched=true;cartSum()"></div>'}).join('')+'</div>'+
+ '<div class="muted" id="cpaid" style="margin-top:6px"></div>'+
+ '<label>Sold by</label>'+(sellers().length?'<div class="chips wrap">'+sellers().map(function(n){return'<button type="button" class="chip" onclick="$(\'sby\').value=this.textContent">'+esc(n)+'</button>'}).join('')+'</div>':'')+
+ '<input id="sby" autocomplete="name" placeholder="Your name" style="margin-top:6px" value="'+esc(c.f.sby||'')+'">'+
+ '<div class="row"><div><label>Customer name</label><input id="scn" placeholder="optional" value="'+esc(c.f.scn||'')+'"></div><div><label>WhatsApp</label><input id="scp" type="tel" inputmode="tel" placeholder="71 123 456" value="'+esc(c.f.scp||'')+'"></div></div>'+
+ '<label>Customer lives in</label><input id="scc" placeholder="optional" dir="auto" value="'+esc(c.f.scc||'')+'">'+
+ '<label>Sale date</label><input id="sd" type="date" value="'+esc(c.f.sd||today())+'"><div class="err" id="er"></div>'+
+ '<button class="btn gold" style="padding:16px;font-size:17px" id="csb" onclick="sell()">Confirm sale</button></div>';cartSum()}
+function cartSum(){var c=S.cart,t=0;c.ids.forEach(function(id,j){t+=parseFloat($('cp_'+j).value)||0});t=Math.round(t*100)/100;$('ctot').textContent=money(t);
+ if(!c.touched&&PM.length){PM.forEach(function(m,j){$('pm_'+j).value=j===0&&t?t:''})}
+ var p=0;PM.forEach(function(m,j){p+=parseFloat($('pm_'+j).value)||0});p=Math.round(p*100)/100;var e=$('cpaid');
+ e.textContent=p===t?'':'Payments: '+money(p)+' · '+(p<t?'missing '+money(t-p):'too much '+money(p-t));e.style.color='var(--red)'}
+function cartDel(j){cartSave();S.cart.ids.splice(j,1);cartView()}
+function cartPick(){var m=cartModal(),q=(S.cpq||'').toLowerCase(),a=S.items.filter(function(i){return i.status==='stock'&&S.cart.ids.indexOf(i.id)<0&&(!q||[i.type,i.karat,i.loc,rno(i),String(i.weight)].join(' ').toLowerCase().indexOf(q)>=0)});
+ m.innerHTML='<div class="in"><button class="btn alt" style="margin:0 0 8px" onclick="cartView()">← Back to the sale</button><h2>Add an item</h2>'+
+ '<input id="cpq" placeholder="🔍 Type, karat, place, code…" value="'+esc(S.cpq||'')+'" oninput="S.cpq=this.value;clearTimeout(S.cpt);S.cpt=setTimeout(cartPick,250)" style="margin-top:8px">'+
+ a.slice(0,60).map(function(i){return'<div class="ev" style="cursor:pointer;display:flex;gap:10px;align-items:center" onclick="S.cart.ids.push(\''+i.id+'\');S.cpq=\'\';cartView()"><img src="'+i.url+'" style="width:52px;height:52px;object-fit:cover;border-radius:8px"><div><b>'+esc(i.type)+'</b> '+kpill(i.karat)+' · '+i.weight+' g<br><span class="muted">📍 '+esc(i.loc||'-')+' · #'+rno(i)+'</span></div></div>'}).join('')+
+ (a.length?'':'<p class="muted" style="margin-top:14px">No other item in stock.</p>')+'</div>';var e=$('cpq');if(S.cpq){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}
+async function sell(){cartSave();var c=S.cart,er=$('er'),ids=c.ids.slice(),pr=[],t=0,bad=false;
+ ids.forEach(function(id){var v=parseFloat(c.pr[id]);if(isNaN(v))bad=true;pr.push(v);t+=v||0});t=Math.round(t*100)/100;
+ if(bad)return er.textContent='Enter the price of each item.';
+ var paid={},ps=0;PM.forEach(function(m){var v=parseFloat(c.pay[m]);if(!isNaN(v)&&v){paid[m]=v;ps+=v}});ps=Math.round(ps*100)/100;
+ if(!ps)return er.textContent='Enter the amount paid.';if(Math.abs(ps-t)>0.009)return er.textContent='Payments ('+money(ps)+') must equal the total ('+money(t)+').';
+ var by=(c.f.sby||'').trim();if(!by)return er.textContent='Write who sold this item.';
+ var b=$('csb');b.disabled=true;b.textContent='Saving…';
+ var nx=await sb.rpc('next_invoice');if(nx.error){b.disabled=false;b.textContent='Confirm sale';return er.textContent='Error: '+nx.error.message}
+ var sid=uid(),now=new Date().toISOString(),left={};Object.keys(paid).forEach(function(m){left[m]=paid[m]});
+ var rows=ids.map(function(id,k){var sh={};Object.keys(paid).forEach(function(m){var v=k===ids.length-1?left[m]:Math.round(paid[m]*pr[k]/t*100)/100;sh[m]=Math.round(v*100)/100;left[m]-=sh[m]});
+  return{item_id:id,shop_id:S.shop.id,sale_id:sid,invoice_no:nx.data,sold_price:pr[k],paid:sh,sold_by:by,customer_name:(c.f.scn||'').trim()||null,customer_phone:(c.f.scp||'').trim()||null,customer_city:(c.f.scc||'').trim()||null}});
+ var r=await sb.from('items').update({status:'sold',sold_date:c.f.sd||today(),sold_at:now}).in('id',ids);
+ if(!r.error)r=await sb.from('items_private').upsert(rows,{onConflict:'item_id'});
+ if(r.error){b.disabled=false;b.textContent='Confirm sale';return er.textContent='Error: '+r.error.message}
+ S.cart=null;await load();main();receipt(ids[0]);toast('Sold ✓')}
+async function unsell(id){var L=saleItems(find(id)),ids=L.map(function(i){return i.id});
+ if(L.length>1&&!confirm('This invoice has '+L.length+' items. Undo the whole sale?'))return;
+ var r=await sb.from('items').update({status:'stock',sold_date:null,sold_at:null}).in('id',ids);
+ if(!r.error)r=await sb.from('items_private').upsert(ids.map(function(x){return{item_id:x,shop_id:S.shop.id,sale_id:null,invoice_no:null,sold_price:null,paid:null,sold_by:null,customer_name:null,customer_phone:null,customer_city:null}}),{onConflict:'item_id'});
  if(r.error)return alert(r.error.message);await load();closeM();main()}
 function editI(id){S.edit=find(id);S.photo=null;S.tab='add';closeM();main()}
 function delForm(id){
@@ -342,14 +478,14 @@ function vJournal(){
  PM.concat(Object.keys(pt).filter(function(m){return PM.indexOf(m)<0})).map(function(m){return'<div><b>'+money(pt[m]||0)+'</b><span>Paid '+esc(m)+'</span></div>'}).join('')+
  '<div><b>'+(Math.round(sw*100)/100)+' g</b><span>Weight sold</span></div><div><b>'+add.length+'</b><span>Items added ('+(Math.round(aw*100)/100)+' g)</span></div>'+
  (S.owner?'<div><b>'+(st.miss&&!st.kp?'-':money(st.profit))+'</b><span>Profit'+(st.miss?' ('+st.miss+' without price)':'')+'</span></div>':'')+'<div><b>'+del.length+'</b><span>Items deleted</span></div></div>'+breakdown(sold)+(S.owner?ratesBox(d):'')+
- '<h2 style="margin-top:18px;font-size:18px">Activity</h2>'+
+ '<div id="closebox"></div><h2 style="margin-top:18px;font-size:18px">Activity</h2>'+
  (ev.map(function(e){var i=e.i,bg={add:'var(--green)',sold:'var(--red)',del:'#555'}[e.k],lb={add:'ADDED',sold:'SOLD',del:'DELETED'}[e.k];
  return'<div class="ev" style="cursor:pointer;display:flex;gap:10px;align-items:flex-start" onclick="detail(\''+i.id+'\')"><img src="'+i.url+'" style="width:46px;height:46px;object-fit:cover;border-radius:8px;flex:none"><div><span class="tag" style="background:'+bg+'">'+lb+'</span> '+tm(e.t)+
  '<br>'+esc(i.type)+' · '+esc(i.karat||'?')+' · '+cl(i.cond)+' · '+i.weight+' g · '+esc(i.loc||'')+
  (e.k==='sold'?' · <b>'+money(i.sold_price)+'</b>'+(pays(i).length>1?' <span class="muted">('+pays(i).map(function(p){return esc(p[0])+' '+money(p[1])}).join(' + ')+')</span>':'')+(i.sold_by||i.customer_name?'<br><span class="muted">'+(i.sold_by?'Sold by '+esc(i.sold_by):'')+(i.customer_name?' · Customer: '+esc(i.customer_name):'')+'</span>':''):'')+
  (e.k==='del'?'<br><span class="muted">By '+esc(i.deleted_by||'-')+' · Reason: </span>'+esc(i.delete_reason||'-'):'')+'</div></div>'}).join('')||'<p class="muted">No activity on this day.</p>')+
  (S.owner?'<h2 style="margin-top:28px">Backup</h2><p class="muted" style="margin-top:4px">Download the full stock list (all items, with photo links) as a file for Excel. Do it once a week.</p>'+
- '<button class="btn gold" onclick="exportCsv()">Export all items (CSV)</button>':'')+'</div>'}
+ '<button class="btn gold" onclick="exportCsv()">Export all items (CSV)</button>':'')+'</div>';if(S.admin)loadClosing(d,pt)}
 function breakdown(sold){
  if(!sold.length)return'';
  var h='<h2 style="margin-top:18px;font-size:18px">Sold by karat</h2>';
@@ -463,7 +599,7 @@ function vSettings(){var s=S.shop;
  var inp=function(id,l,v,ph,x){return'<label>'+l+'</label><input id="'+id+'" value="'+esc(v||'')+'" placeholder="'+esc(ph||'')+'"'+(x||'')+'>'};
  var lst=function(key,arr,ph){return'<div class="chips wrap">'+arr.map(function(v,j){return'<span class="chip" style="cursor:default">'+esc(v)+' <a href="#" onclick="lstDel(\''+key+'\','+j+');return false" style="color:var(--red);text-decoration:none;margin-left:6px">✕</a></span>'}).join('')+'</div>'+
   '<div class="row" style="margin-top:6px;align-items:center"><input id="add_'+key+'" placeholder="'+ph+'" onkeydown="if(event.key===\'Enter\')lstAdd(\''+key+'\')"><button class="chip" style="flex:0 0 auto;padding:11px 14px" onclick="lstAdd(\''+key+'\')">＋ Add</button></div>'};
- $('body').innerHTML='<div id="setb"><h2>Shop settings</h2>'+
+ $('body').innerHTML='<div id="setb"><h2>Shop settings</h2><button class="btn" style="background:#25D366;color:#fff" onclick="support(\'Hello, I need help with GoldStock for the shop: '+esc(S.shop.name).replace(/'/g,'')+'\')">💬 WhatsApp support</button>'+
  '<div class="sec"><h3>Logo</h3><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px">'+(LOGO?'<img src="'+LOGO+'" style="height:64px;max-width:180px;object-fit:contain;background:#fff;border-radius:10px;padding:4px">':'<span class="muted">No logo yet</span>')+
  '<label class="chip" style="margin:0;text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink)">📷 Upload logo<input type="file" accept="image/*" hidden onchange="upLogo(this)"></label>'+(LOGO?'<button class="chip" onclick="rmLogo()">Remove</button>':'')+'</div>'+
  '<p class="muted" style="font-size:12px;margin-top:6px">Shown at the top of the app and on invoices.</p></div>'+
@@ -513,6 +649,31 @@ async function mkInvite(){var role=$('irole').value,r=await sb.rpc('create_invit
  '<a class="btn" style="background:#25D366;color:#fff;text-decoration:none;display:block;text-align:center" target="_blank" href="https://api.whatsapp.com/send?text='+encodeURIComponent(txt)+'">📲 Send by WhatsApp</a></div>'}
 async function rmMember(u){if(!confirm('Remove this person from the shop?'))return;var r=await sb.from('members').delete().eq('user_id',u).eq('shop_id',S.shop.id);if(r.error)return toast(r.error.message);loadTeam()}
 
+/* ---------- subscription, support, landing ---------- */
+var SUPPORT='96171175576';
+function support(msg){window.open('https://api.whatsapp.com/send?phone='+SUPPORT+'&text='+encodeURIComponent(msg||'Hello, I have a question about GoldStock.'),'_blank')}
+function subInfo(s){s=s||S.shop;var t=s.trial_ends||'',p=s.paid_until||'',end=t>p?t:p,d=today(),left=end?Math.round((new Date(end+'T12:00:00')-new Date(d+'T12:00:00'))/864e5):-1;
+ return{end:end,left:left,expired:!end||end<d,trial:!p||p<d}}
+function subBanner(){if(!S.shop||!S.owner&&!S.ro)return'';var b=subInfo(),msg,col;
+ if(b.expired){col='#b3261e';msg='Subscription ended – the shop is read-only. Contact us to renew.'}
+ else if(b.trial){col='#8a6d1a';msg='Free trial: '+b.left+' day'+(b.left===1?'':'s')+' left.'}
+ else if(b.left<=5){col='#8a6d1a';msg='Subscription ends in '+b.left+' day'+(b.left===1?'':'s')+'.'}else return'';
+ if(!S.owner)return'<div style="background:'+col+';color:#fff;font-size:13px;padding:8px 14px;text-align:center">'+msg+'</div>';
+ return'<div style="background:'+col+';color:#fff;font-size:13px;padding:8px 14px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap"><span>'+msg+'</span><button class="chip" style="padding:4px 12px;font-size:12px" onclick="support(\'Hello, I want to subscribe GoldStock for the shop: '+esc(S.shop.name).replace(/'/g,'')+'\')">💬 Subscribe</button></div>'}
+function landing(){var f=[['📦','Stock by showcase & karat','Photos, weight, karat, condition. Totals in grams for each showcase, in real time.'],['🧾','Invoices on WhatsApp','Professional invoice with your logo, in Arabic, French or English, sent as an image.'],
+ ['🛒','Fast sales','Several items on one invoice, cash + Whish, customer and seller saved.'],['📒','Journal & cash closing','Everything that happened today, and the cash count at night.'],
+ ['📊','Stats & profit','Day, month, year. Profit with the gold price of the day.'],['👥','Team & customers','Owner, sellers and viewers. Customer history and WhatsApp messages.'],['🏷','QR labels & inventory','Print labels, scan a showcase, see what is missing.'],['🔒','Private & secure','Each shop only sees its own data.']];
+ $('app').innerHTML='<div class="pad" style="padding-bottom:30px"><div style="text-align:right">'+uiBtn()+'</div>'+
+ '<div style="text-align:center;margin:10px 0 6px"><div style="font-size:54px;line-height:1">👑</div><h1 style="font-size:36px;margin-top:6px">GoldStock</h1>'+
+ '<p style="font-size:18px;margin-top:8px">The simple app for jewelry shops</p><p class="muted" style="margin-top:6px">Stock, sales, invoices and WhatsApp – on your phone.</p></div>'+
+ '<button class="btn gold" style="padding:16px;font-size:17px" onclick="login(\'\',true)">Start your free trial – 14 days</button><button class="btn alt" onclick="login()">Log in</button>'+
+ '<div class="dash" style="margin-top:22px">'+f.map(function(x){return'<div><span style="font-size:26px;display:block;color:var(--ink)">'+x[0]+'</span><b style="font-size:15px;margin-top:4px">'+x[1]+'</b><span style="display:block;margin-top:4px">'+x[2]+'</span></div>'}).join('')+'</div>'+
+ '<div class="sec" style="margin-top:18px"><h3>How it works</h3><p style="margin-top:8px">1. Create your account and your shop.</p><p style="margin-top:6px">2. Add your logo, showcases and items.</p><p style="margin-top:6px">3. Invite your sellers and start selling.</p></div>'+
+ '<div class="sec" style="text-align:center"><h3>Price</h3><p style="font-size:20px;font-weight:800;margin-top:8px">14 days free</p><p class="muted" style="margin-top:4px">Then a monthly subscription. No commitment.</p>'+
+ '<button class="btn" style="background:#25D366;color:#fff" onclick="support(\'Hello, I would like information about GoldStock prices.\')">💬 Ask us on WhatsApp</button></div>'+
+ '<p class="muted" style="text-align:center;font-size:12px;margin-top:18px"><a href="#" onclick="legal(\'terms\');return false" style="color:var(--muted)">Terms</a> · <a href="#" onclick="legal(\'privacy\');return false" style="color:var(--muted)">Privacy</a> · <a href="#" onclick="support();return false" style="color:var(--muted)">Contact</a></p></div>'}
+async function admExt(id,days,trial){var r=await sb.rpc('admin_extend',{p_shop:id,p_days:days,p_trial:!!trial});if(r.error)return toast(r.error.message);toast('Done ✓');loadAdmin()}
+
 /* ---------- super admin ---------- */
 function vAdmin(){$('body').innerHTML='<div id="admb"><h2>🛡 Admin</h2><p class="muted">Only you see this page.</p>'+
  '<div class="sec"><h3>Create a shop code</h3><p class="muted" style="margin-top:6px">Give this code to a jeweler: with it, their shop is active immediately. Each code works once.</p>'+
@@ -523,11 +684,11 @@ function vAdmin(){$('body').innerHTML='<div id="admb"><h2>🛡 Admin</h2><p clas
 async function loadAdmin(){var r=await sb.rpc('admin_shops'),c=await sb.rpc('admin_codes');if(!$('admb'))return;
  if(r.error){$('admshops').innerHTML='<p class="err">'+esc(r.error.message)+'</p>';return}
  var SL={active:'<span class="tag" style="color:#fff;background:var(--green)">ACTIVE</span>',pending:'<span class="tag" style="color:#fff;background:#c98a12">PENDING</span>',suspended:'<span class="tag" style="color:#fff;background:#777">SUSPENDED</span>'};
- var row=function(s,btns){return'<div class="kv" style="align-items:center"><span style="color:var(--ink)"><b>'+esc(s.name)+'</b> '+SL[s.status]+'<br><small class="muted">'+esc(s.owner_name||'-')+' · '+s.members+' people · '+s.items+' items · '+localDate(s.created_at)+'</small></span><b style="white-space:nowrap">'+btns+'</b></div>'};
+ var row=function(s,btns){return'<div class="kv" style="align-items:center"><span style="color:var(--ink)"><b>'+esc(s.name)+'</b> '+SL[s.status]+'<br><small class="muted">'+esc(s.owner_name||'-')+' · '+s.members+' people · '+s.items+' items · '+localDate(s.created_at)+(s.phone?' · '+esc(s.phone):'')+'<br>'+(function(){var b=subInfo(s);return b.expired?'<b style="color:var(--red)">Expired</b>':b.trial?'Trial until '+b.end+' ('+b.left+' d)':'<b style="color:var(--green)">Paid until '+b.end+'</b> ('+b.left+' d)'})()+'</small></span><b style="white-space:nowrap">'+btns+'</b></div>'};
  var bt=function(lab,fn,col){return'<button class="chip" style="padding:5px 10px;font-size:12px;margin-left:4px;'+(col?'background:'+col+';color:#fff;border-color:'+col:'')+'" onclick="'+fn+'">'+lab+'</button>'};
  var pend=r.data.filter(function(s){return s.status==='pending'});
  $('admpend').innerHTML='<h3>Waiting for approval ('+pend.length+')</h3>'+(pend.length?pend.map(function(s){return row(s,bt('Approve',"admSet('"+s.id+"','active')",'var(--green)')+bt('Reject',"admDel('"+s.id+"','"+esc(s.name).replace(/'/g,'')+"')",'var(--red)'))}).join(''):'<p class="muted" style="margin-top:6px">No request.</p>');
- $('admshops').innerHTML='<h3>All shops ('+r.data.length+')</h3>'+r.data.map(function(s){return row(s,s.status==='active'?bt('Suspend',"admSet('"+s.id+"','suspended')"):s.status==='suspended'?bt('Reactivate',"admSet('"+s.id+"','active')",'var(--green)'):'')}).join('');
+ $('admshops').innerHTML='<h3>All shops ('+r.data.length+')</h3>'+r.data.map(function(s){return row(s,(s.status==='active'?bt('+1 month',"admExt('"+s.id+"',30)",'var(--green)')+bt('+1 year',"admExt('"+s.id+"',365)",'var(--green)')+bt('+7 d trial',"admExt('"+s.id+"',7,true)")+'<br>'+bt('Suspend',"admSet('"+s.id+"','suspended')"):s.status==='suspended'?bt('Reactivate',"admSet('"+s.id+"','active')",'var(--green)'):''))}).join('');
  $('admcodes').innerHTML='<h3>Codes</h3>'+(c.error?'<p class="err">'+esc(c.error.message)+'</p>':c.data.length?c.data.map(function(k){return'<div class="kv"><span style="color:var(--ink)"><b style="font-family:monospace">'+esc(k.code)+'</b><br><small class="muted">'+esc(k.note||'')+'</small></span><b style="font-weight:400">'+(k.used_at?'Used · '+esc(k.shop_name||''):'<span style="color:var(--green)">Available</span>')+'</b></div>'}).join(''):'<p class="muted" style="margin-top:6px">No code yet.</p>')}
 async function admSet(id,st){if(st==='suspended'&&!confirm('Suspend this shop? Its people will not be able to use the app until you reactivate it.'))return;
  var r=await sb.rpc('admin_set_status',{p_shop:id,p_status:st});if(r.error)return toast(r.error.message);toast('Done ✓');loadAdmin()}
@@ -542,6 +703,92 @@ function waitScreen(st){
  '<p class="muted" style="margin-top:8px">'+(st==='pending'?'Your shop request was sent. It will be ready as soon as it is approved.':'This shop is suspended. Please contact GoldStock.')+'</p>'+
  '<button class="btn" onclick="start()">Check again</button></div>'+(S.super?'<button class="btn alt" onclick="S.tab=\'admin\';adminOnly()">🛡 Admin</button>':'')+'<button class="link" onclick="logout()">Log out</button></div>'}
 function adminOnly(){S.shop=S.shop||{name:'GoldStock'};$('app').innerHTML='<div class="top"><b style="font-family:Georgia,serif;font-style:italic">GoldStock</b><span></span><button onclick="logout()">Exit</button></div><div class="pad" id="body"></div>';vAdmin()}
+
+/* ---------- invoice number ---------- */
+function ino(i){return i.invoice_no?String(i.invoice_no).padStart(4,'0'):rno(i)}
+
+/* ---------- customers ---------- */
+function clientKey(i){var p=String(i.customer_phone||'').replace(/\D/g,'');return p?('p'+p.slice(-8)):(i.customer_name?'n'+i.customer_name.trim().toLowerCase():'')}
+function clients(){var m={};S.items.forEach(function(i){if(i.status!=='sold')return;var k=clientKey(i);if(!k)return;
+  var c=m[k]=m[k]||{k:k,name:'',phone:'',city:'',n:0,tot:0,last:'',list:[]};c.name=c.name||i.customer_name||'';c.phone=c.phone||i.customer_phone||'';c.city=c.city||i.customer_city||'';
+  c.n++;c.tot+=Number(i.sold_price)||0;if((i.sold_date||'')>c.last)c.last=i.sold_date;c.list.push(i)});
+ return Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return a.last<b.last?1:-1})}
+function vClients(){var q=(S.cq||'').toLowerCase(),a=clients().filter(function(c){return!q||(c.name+' '+c.phone+' '+c.city).toLowerCase().indexOf(q)>=0});
+ $('body').innerHTML='<div id="cbody"><h2>Customers</h2><div class="row" style="margin-top:10px;align-items:center"><input placeholder="🔍 Name, phone, city…" value="'+esc(S.cq||'')+'" oninput="S.cq=this.value;clearTimeout(S.cqt);S.cqt=setTimeout(vClients,300)">'+
+ '<button class="chip" style="flex:0 0 auto;padding:11px 14px" onclick="bcast()">📣 Message</button></div><div class="muted" style="margin-top:10px">'+a.length+' customers</div>'+
+ (a.map(function(c){return'<div class="ev" style="cursor:pointer" onclick="client(\''+c.k+'\')"><div style="display:flex;justify-content:space-between;gap:10px"><b>'+esc(c.name||c.phone)+'</b><b>'+money(c.tot)+'</b></div>'+
+  '<span class="muted">'+esc(c.phone||'')+(c.city?' · '+esc(c.city):'')+' · '+c.n+' purchase'+(c.n>1?'s':'')+' · last '+esc(c.last)+'</span></div>'}).join('')||'<p class="muted" style="margin-top:20px">No customers yet. Customer name and WhatsApp are saved when you sell an item.</p>')+'</div>';
+ var inp=$('cbody').querySelector('input');if(S.cq){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)}}
+function client(k){var c=clients().filter(function(x){return x.k===k})[0];if(!c)return;S.openId=null;closeM();var m=document.createElement('div');m.className='modal';m.id='mod';var n=waNum(c.phone);
+ m.innerHTML='<div class="in"><button class="btn alt" style="margin:0 0 8px" onclick="closeM()">← Back</button><h2>'+esc(c.name||c.phone)+'</h2><p class="muted">'+esc(c.phone||'')+(c.city?' · '+esc(c.city):'')+'</p>'+
+ '<div class="tot"><div><b>'+c.n+'</b><span>Purchases</span></div><div><b>'+money(c.tot)+'</b><span>Total spent</span></div></div>'+
+ (n?'<a class="btn" style="background:#25D366;color:#fff;text-decoration:none;display:block;text-align:center" target="_blank" href="https://api.whatsapp.com/send?phone='+n+'">📲 WhatsApp</a>':'')+
+ '<h2 style="margin-top:18px;font-size:18px">History</h2>'+c.list.sort(function(a,b){return a.sold_date<b.sold_date?1:-1}).map(function(i){return'<div class="ev" style="cursor:pointer;display:flex;gap:10px" onclick="receipt(\''+i.id+'\')"><img src="'+i.url+'" style="width:46px;height:46px;object-fit:cover;border-radius:8px"><div><b>'+esc(i.type)+'</b> '+kpill(i.karat)+' · '+i.weight+' g<br><span class="muted">'+esc(i.sold_date)+' · No. '+ino(i)+' · </span><b>'+money(i.sold_price)+'</b></div></div>'}).join('')+'</div>';
+ document.body.appendChild(m)}
+var MSGT={ar:[['عيد','عيد مبارك! كل عام وأنتم بخير 🌙 نتمنى لكم أعياداً سعيدة.'],['وصل جديد','وصلتنا تشكيلة جديدة من المجوهرات ✨ نتشرف بزيارتكم.'],['شكر','شكراً لثقتكم بنا، نتمنى أن تنال القطعة إعجابكم.']],
+ fr:[['Fête','Bonne fête ! Toute l’équipe vous souhaite le meilleur 🌙'],['Nouveautés','Nouvelle collection arrivée ✨ Au plaisir de vous voir en boutique.'],['Merci','Merci pour votre confiance, nous espérons que votre bijou vous plaît.']],
+ en:[['Holiday','Happy holidays! Our best wishes to you and your family 🌙'],['New arrivals','A new collection has just arrived ✨ We look forward to your visit.'],['Thank you','Thank you for your trust, we hope you love your jewel.']]};
+function bcast(){var l=ilang(),T0=MSGT[l],cs=clients().filter(function(c){return waNum(c.phone)});S.openId=null;closeM();var m=document.createElement('div');m.className='modal';m.id='mod';
+ m.innerHTML='<div class="in"><button class="btn alt" style="margin:0 0 8px" onclick="closeM()">← Back</button><h2>Message to customers</h2>'+
+ '<div class="chips wrap">'+T0.map(function(t,j){return'<button class="chip" onclick="$(\'bmsg\').value=MSGT[ilang()]['+j+'][1]+\'\\n\\n\'+noEmo(S.shop.ar_name&&ilang()===\'ar\'?S.shop.ar_name:S.shop.name)">'+esc(t[0])+'</button>'}).join('')+'</div>'+
+ '<label>Message</label><textarea id="bmsg" rows="5" dir="auto" style="font:inherit;width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)"></textarea>'+
+ '<p class="muted" style="font-size:12px;margin-top:6px">WhatsApp does not allow sending to everyone at once: tap Send for each customer (the message is ready, you just press send).</p>'+
+ (cs.map(function(c){return'<div class="kv" style="align-items:center"><span style="color:var(--ink)">'+esc(c.name||c.phone)+'<br><small class="muted">'+esc(c.phone)+'</small></span><button class="chip" style="background:#25D366;color:#fff;border-color:#25D366" onclick="this.style.opacity=.5;window.open(\'https://api.whatsapp.com/send?phone='+waNum(c.phone)+'&text=\'+encodeURIComponent($(\'bmsg\').value),\'_blank\')">Send</button></div>'}).join('')||'<p class="muted">No customer with a WhatsApp number yet.</p>')+'</div>';
+ document.body.appendChild(m)}
+
+/* ---------- cash closing (journal) ---------- */
+function closeBox(d,pt){var b=$('closebox');if(!b)return;var c=S.cl&&S.cl.day===d?S.cl:{opening:0,counted:{},expenses:[],note:''};var cash=PM[0];
+ var exp=(c.expenses||[]).reduce(function(a,e){return a+(Number(e.amount)||0)},0),ms=PM.concat(Object.keys(pt).filter(function(m){return PM.indexOf(m)<0}));
+ var ex=function(m){return(pt[m]||0)+(m===cash?(Number(c.opening)||0)-exp:0)};
+ b.innerHTML='<h2 style="margin-top:22px;font-size:18px">Cash closing</h2>'+(c.closed_by?'<p class="muted">Saved by '+esc(c.closed_by)+' · '+tm(c.updated_at)+'</p>':'')+
+ '<div class="box"><label style="margin-top:0">Opening '+esc(cash)+' (in the drawer this morning)</label><input id="cl_open" type="number" step="0.01" inputmode="decimal" value="'+(c.opening||'')+'" oninput="S.rdirty=true;clCalc()">'+
+ '<label>Expenses paid from '+esc(cash)+'</label><div id="cl_exp">'+(c.expenses||[]).map(function(e,j){return'<div class="row" style="margin-top:6px"><input class="cle_l" value="'+esc(e.label)+'" placeholder="What" oninput="S.rdirty=true"><input class="cle_a" type="number" step="0.01" inputmode="decimal" value="'+esc(e.amount)+'" placeholder="Amount" style="flex:0 0 110px" oninput="S.rdirty=true;clCalc()"></div>'}).join('')+'</div>'+
+ '<button class="chip" style="margin-top:8px" onclick="clAddExp()">＋ Add expense</button>'+
+ '<table style="width:100%;margin-top:14px;border-collapse:collapse;font-size:14px"><tr class="muted"><td></td><td style="text-align:right">Expected</td><td style="text-align:right">Counted</td><td style="text-align:right">Difference</td></tr>'+
+ ms.map(function(m,j){return'<tr><td style="padding:6px 0"><b>'+esc(m)+'</b></td><td style="text-align:right" id="cle_x'+j+'" data-m="'+esc(m)+'">'+money(ex(m))+'</td><td style="text-align:right"><input class="clc" data-m="'+esc(m)+'" type="number" step="0.01" inputmode="decimal" value="'+(c.counted&&c.counted[m]!=null?c.counted[m]:'')+'" style="width:96px;padding:7px;text-align:right" oninput="S.rdirty=true;clCalc()"></td><td style="text-align:right;font-weight:700" id="cle_d'+j+'"></td></tr>'}).join('')+'</table>'+
+ '<label>Note</label><input id="cl_note" value="'+esc(c.note||'')+'" oninput="S.rdirty=true"><div class="err" id="cl_er"></div><button class="btn gold" onclick="clSave()">Save closing</button></div>';
+ S.clpt=pt;clCalc()}
+function clExp(){var a=[];[].forEach.call(document.querySelectorAll('#cl_exp .row'),function(r){var l=r.querySelector('.cle_l').value.trim(),v=parseFloat(r.querySelector('.cle_a').value);if(l||!isNaN(v))a.push({label:l,amount:isNaN(v)?0:v})});return a}
+function clCalc(){if(!$('closebox'))return;var pt=S.clpt||{},cash=PM[0],exp=clExp().reduce(function(a,e){return a+e.amount},0),op=parseFloat($('cl_open').value)||0;
+ [].forEach.call(document.querySelectorAll('.clc'),function(inp,j){var m=inp.dataset.m,x=(pt[m]||0)+(m===cash?op-exp:0),v=parseFloat(inp.value);$('cle_x'+j).textContent=money(x);
+  var d=$('cle_d'+j);if(isNaN(v)){d.textContent='';return}var df=Math.round((v-x)*100)/100;d.textContent=(df>0?'+':'')+money(df);d.style.color=df===0?'var(--green)':'var(--red)'})}
+function clAddExp(){var w=document.createElement('div');w.className='row';w.style.marginTop='6px';w.innerHTML='<input class="cle_l" placeholder="What" oninput="S.rdirty=true"><input class="cle_a" type="number" step="0.01" inputmode="decimal" placeholder="Amount" style="flex:0 0 110px" oninput="S.rdirty=true;clCalc()">';$('cl_exp').appendChild(w);w.querySelector('input').focus();S.rdirty=true}
+async function loadClosing(d,pt){var r=await sb.from('closings').select('*').eq('shop_id',S.shop.id).eq('day',d).maybeSingle();S.cl=r.data||null;closeBox(d,pt)}
+async function clSave(){var d=S.jd,cnt={};[].forEach.call(document.querySelectorAll('.clc'),function(i){var v=parseFloat(i.value);if(!isNaN(v))cnt[i.dataset.m]=v});
+ var row={shop_id:S.shop.id,day:d,opening:parseFloat($('cl_open').value)||0,counted:cnt,expenses:clExp(),note:$('cl_note').value.trim()||null,closed_by:(S.me&&S.me.name)||S.uname||'',updated_at:new Date().toISOString()};
+ var r=await sb.from('closings').upsert(row,{onConflict:'shop_id,day'});if(r.error)return $('cl_er').textContent='Error: '+r.error.message;S.cl=row;S.rdirty=false;toast('Closing saved ✓');closeBox(d,S.clpt)}
+
+/* ---------- inventory by scan ---------- */
+function invStart(){S.inv={loc:S.f.loc||'',seen:{},extra:[]};invView()}
+function invExpected(){var L=S.inv.loc;return S.items.filter(function(i){return i.status==='stock'&&(!L||i.loc===L)})}
+function invView(){var v=S.inv,exp=invExpected(),found=exp.filter(function(i){return v.seen[i.id]}),miss=exp.filter(function(i){return!v.seen[i.id]});
+ var wrong=Object.keys(v.seen).map(find).filter(function(i){return i&&i.status==='stock'&&v.loc&&i.loc!==v.loc}),notst=Object.keys(v.seen).map(find).filter(function(i){return i&&i.status!=='stock'});
+ var li=function(i,extra){return'<div class="kv" style="align-items:center"><span style="color:var(--ink)">'+kpill(i.karat)+' '+esc(i.type)+' · '+i.weight+' g <small class="muted">#'+rno(i)+' · 📍 '+esc(i.loc||'-')+'</small></span>'+(extra||'')+'</div>'};
+ var m=$('mod');if(!m){m=document.createElement('div');m.className='modal';m.id='mod';document.body.appendChild(m)}S.openId=null;
+ m.innerHTML='<div class="in"><button class="btn alt" style="margin:0 0 8px" onclick="invStop();closeM()">← Back</button><h2>Inventory check</h2>'+
+ '<div class="chips">'+['',].concat(allLocs()).map(function(l,j){return'<button class="chip'+(v.loc===l?' on':'')+'" onclick="S.inv.loc='+(l?'S.lc2['+(j-1)+']':"''")+';invView()">'+(l?'📍 '+esc(l):'All places')+'</button>'}).join('')+'</div>'+
+ '<div class="tot"><div><b style="color:var(--green)">'+found.length+' / '+exp.length+'</b><span>Found</span></div><div><b style="color:'+(miss.length?'var(--red)':'var(--green)')+'">'+miss.length+'</b><span>Missing</span></div></div>'+
+ '<div id="invcam" style="position:relative;border-radius:12px;overflow:hidden;background:#000;display:'+(S.invOn?'block':'none')+'"><video id="invv" playsinline muted style="width:100%;display:block"></video><div style="position:absolute;inset:18% 18%;border:3px solid rgba(255,255,255,.8);border-radius:12px"></div></div>'+
+ (S.invOn?'<button class="btn alt" onclick="invStop();invView()">⏹ Stop camera</button>':'<button class="btn gold" onclick="invCam()">📷 Scan with camera</button>')+
+ '<div class="row" style="margin-top:8px;align-items:center"><input id="invcode" placeholder="or type the code from the label (e.g. A1B2C3)" style="text-transform:uppercase" onkeydown="if(event.key===\'Enter\')invManual()"><button class="chip" style="flex:0 0 auto;padding:11px 14px" onclick="invManual()">OK</button></div>'+
+ (wrong.length?'<h2 style="margin-top:16px;font-size:17px;color:#c98a12">In the wrong place ('+wrong.length+')</h2>'+wrong.map(function(i){return li(i,'<button class="chip" style="padding:5px 10px;font-size:12px" onclick="invMove(\''+i.id+'\')">Move to '+esc(v.loc)+'</button>')}).join(''):'')+
+ (notst.length?'<h2 style="margin-top:16px;font-size:17px;color:var(--red)">Scanned but not in stock ('+notst.length+')</h2>'+notst.map(function(i){return li(i,'<span class="tag" style="color:#fff;background:#777">'+i.status.toUpperCase()+'</span>')}).join(''):'')+
+ '<h2 style="margin-top:16px;font-size:17px;color:var(--red)">Missing ('+miss.length+')</h2>'+(miss.map(function(i){return li(i)}).join('')||'<p class="muted">Nothing missing 🎉</p>')+
+ '<h2 style="margin-top:16px;font-size:17px;color:var(--green)">Found ('+found.length+')</h2>'+found.map(function(i){return li(i)}).join('')+'</div>';
+ S.lc2=allLocs();if(S.invOn&&S.invStream){var vv=$('invv');vv.srcObject=S.invStream;vv.play().catch(function(){})}}
+function invHit(code){code=String(code||'').trim();var m=code.match(/#i=([\w-]+)/),id=m?m[1]:code.replace(/^#/,'').toLowerCase();
+ var it=S.items.filter(function(x){var c=String(x.id);return id.length>=6&&(c.indexOf(id)===0||rno(x).toLowerCase()===id.toLowerCase())})[0];
+ if(!it){toast('Unknown code');return}if(S.inv.seen[it.id])return;S.inv.seen[it.id]=1;
+ try{navigator.vibrate&&navigator.vibrate(80);var a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator();o.frequency.value=it.status==='stock'?880:220;o.connect(a.destination);o.start();o.stop(a.currentTime+.12)}catch(e){}
+ toast((it.status==='stock'?'✓ ':'⚠ ')+it.type+' '+(it.karat||'')+' · '+it.weight+' g');invView()}
+function invManual(){var v=$('invcode').value.trim();if(v)invHit(v);var e=$('invcode');if(e){e.value='';e.focus()}}
+async function invMove(id){var r=await sb.from('items').update({loc:S.inv.loc}).eq('id',id);if(r.error)return toast(r.error.message);var i=find(id);if(i)i.loc=S.inv.loc;toast('Moved ✓');invView()}
+function loadJsQR(){return window.jsQR?Promise.resolve():new Promise(function(res,rej){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+async function invCam(){try{await loadJsQR();S.invStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false})}catch(e){return toast('Camera not available – type the codes instead')}
+ S.invOn=true;invView();var c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true}),last='',lastT=0;
+ var tick=function(){if(!S.invOn)return;var v=$('invv');if(v&&v.readyState>=2){var w=640,h=Math.round(v.videoHeight*w/v.videoWidth)||480;c.width=w;c.height=h;x.drawImage(v,0,0,w,h);
+  var q=jsQR(x.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'dontInvert'});if(q&&q.data&&(q.data!==last||Date.now()-lastT>2500)){last=q.data;lastT=Date.now();invHit(q.data)}}requestAnimationFrame(tick)};requestAnimationFrame(tick)}
+function invStop(){S.invOn=false;if(S.invStream){S.invStream.getTracks().forEach(function(t){t.stop()});S.invStream=null}}
 
 /* ---------- receipt & WhatsApp ---------- */
 var TA={'Ring':'خاتم','Necklace':'عقد','Bracelet':'إسوارة','Earrings':'حلق','Set':'طقم','Ounce':'أونصة','Lira':'ليرة','Half lira':'نصف ليرة','Quarter lira':'ربع ليرة','Other':'قطعة'},CA={new:'جديد',used:'مستعمل',kasser:'كسر'};
@@ -561,13 +808,13 @@ function icond(c){var l=ilang();c=c||'new';return(l==='ar'?CA:l==='fr'?CF:CE)[c]
 function isDef(t,k){return['ar','fr','en'].some(function(l){return IL[l][k]===t})}
 function ithanks(){var t=noEmo(S.shop.thanks);return(!t||isDef(t,'thanks'))?IL[ilang()].thanks:t}
 function ipolicy(){var t=noEmo(S.shop.policy);if(!t)return'';return isDef(t,'policy')?IL[ilang()].policy:t}
-function waText(i){var s=S.shop,l=ilang(),D=IL[l],Ln='──────────────';
- var a=[noEmo((l==='ar'&&s.ar_name)||s.name),ithanks(),Ln,D.no+': '+rno(i),D.date+': '+i.sold_date+(i.sold_at?' - '+tm(i.sold_at):''),
-  D.item+': '+itype(i.type)+' - '+(l==='ar'?'عيار '+parseInt(i.karat||0):(i.karat||'')),D.wl+': '+i.weight+' '+D.gram,D.cond+': '+icond(i.cond),Ln,D.sum+': '+money(i.sold_price)];
- var ps=pays(i);if(ps.length)a.push(D.paid+': '+ps.map(function(p){return p[0]+' '+money(p[1])}).join(' + '));
+function waText(i0){var LI=saleItems(i0),i=LI[0],s=S.shop,l=ilang(),D=IL[l],Ln='──────────────',tot=LI.reduce(function(a,x){return a+(Number(x.sold_price)||0)},0);
+ var a=[noEmo((l==='ar'&&s.ar_name)||s.name),ithanks(),Ln,D.no+': '+ino(i),D.date+': '+i.sold_date+(i.sold_at?' - '+tm(i.sold_at):''),Ln];
+ LI.forEach(function(it){a.push('• '+itype(it.type)+' - '+(l==='ar'?'عيار '+parseInt(it.karat||0):(it.karat||''))+' - '+it.weight+' '+D.gram+' ('+icond(it.cond)+') : '+money(it.sold_price))});
+ a.push(Ln);a.push(D.sum+': '+money(tot));var ps=salePays(LI);if(ps.length)a.push(D.paid+': '+ps.map(function(p){return p[0]+' '+money(p[1])}).join(' + '));
  a.push(Ln);if(i.sold_by)a.push(D.seller+' '+i.sold_by);a.push(D.again);if(s.phone)a.push(D.tel+': '+s.phone);if(s.addr)a.push(s.addr);if(ipolicy())a.push(ipolicy());return a.join('\n')}
-function rcptImage(i){return new Promise(function(res){var lg=new Image(),draw=function(){
- var s=S.shop,lang=ilang(),D=IL[lang],rtl=lang==='ar',W=1000,H=1414,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d'),DK='#3a2f28',GD='#b8892f',BL='#1d3d7a',MU='#6b625a';
+function rcptImage(arg){var LI=Array.isArray(arg)?arg:saleItems(arg),i=LI[0],tot=LI.reduce(function(a,x){return a+(Number(x.sold_price)||0)},0);return new Promise(function(res){var lg=new Image(),draw=function(){
+ var s=S.shop,lang=ilang(),D=IL[lang],rtl=lang==='ar',W=1000,H=1414+Math.max(0,LI.length-4)*62,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d'),DK='#3a2f28',GD='#b8892f',BL='#1d3d7a',MU='#6b625a';
  var L=110,R=950,CW=R-L,MID=(L+R)/2;
  var M=function(px){return rtl?px:L+R-px},FA=function(a){return rtl?a:(a==='right'?'left':a==='left'?'right':a)};
  var T=function(t,px,py,f,col,al,dir){t=String(t==null?'':t);x.font=f;x.fillStyle=col;x.textAlign=FA(al||'right');x.direction=dir||(/[؀-ۿ]/.test(t)?'rtl':'ltr');x.fillText(t,M(px),py)};
@@ -584,28 +831,28 @@ function rcptImage(i){return new Promise(function(res){var lg=new Image(),draw=f
  if(s.ar_name){TR(noEmo(s.ar_name),MID,y+42,fit(noEmo(s.ar_name),44,CW-40,700),DK,'center','rtl');y+=66}else y+=16;
  var g=x.createLinearGradient(L,0,R,0);g.addColorStop(0,'rgba(184,137,47,0)');g.addColorStop(.5,GD);g.addColorStop(1,'rgba(184,137,47,0)');x.fillStyle=g;x.fillRect(L,y,CW,3);y+=40;
  var tf='700 40px Tahoma,Arial',tt=tw(D.inv,tf);T(D.inv,R,y+10,tf,DK);
- T('No. '+rno(i),R-tt-24,y+8,'700 30px "Courier New",monospace','#b3261e','right','ltr');
+ T('No. '+ino(i),R-tt-24,y+8,'700 30px "Courier New",monospace','#b3261e','right','ltr');
  T((i.sold_date||'').split('-').reverse().join(' / ')+(i.sold_at?'   '+tm(i.sold_at):''),L,y+8,'600 26px Tahoma,Arial',MU,'left','ltr');y+=40;
  var rows=[[D.mr,i.customer_name||'—'],[D.city,i.customer_city||'—'],[D.phone,i.customer_phone||'—']];
  x.fillStyle='#faf6ee';rr(L,y,CW,rows.length*52+24,16);x.fill();x.strokeStyle='#eadfc8';x.lineWidth=2;x.stroke();
  rows.forEach(function(r,k){var yy=y+48+k*52;T(r[0],R-24,yy,'600 26px Tahoma,Arial',MU);T(r[1],R-220,yy,fit(r[1],30,CW-260,700),DK)});
  y+=rows.length*52+24+36;
- var cols=[[D.desc,320],[D.karat,130],[D.weight,170],[D.price,220]],th=64,nr=4,rh=62;
+ var cols=[[D.desc,320],[D.karat,130],[D.weight,170],[D.price,220]],th=64,nr=Math.max(4,LI.length),rh=62;
  x.fillStyle=DK;rr(L,y,CW,th+nr*rh,14);x.fill();x.fillStyle='#fff';x.fillRect(L+2,y+th,CW-4,nr*rh-2);
  for(var r2=1;r2<nr;r2+=2){x.fillStyle='#f7f3ec';x.fillRect(L+2,y+th+r2*rh,CW-4,rh)}
  x.strokeStyle=DK;x.lineWidth=2;rr(L,y,CW,th+nr*rh,14);x.stroke();
  var cx=[],pos=R;cols.forEach(function(cc){cx.push([pos-cc[1],cc[1]]);pos-=cc[1]});cx[cx.length-1]=[L,cx[cx.length-1][0]+cx[cx.length-1][1]-L];
  cx.forEach(function(p,k){T(cols[k][0],p[0]+p[1]/2,y+42,fit(cols[k][0],24,p[1]-16,700),'#f3e3bd','center');if(k){x.strokeStyle='#d9cfbf';ln(p[0]+p[1],y+th,p[0]+p[1],y+th+nr*rh)}});
  x.strokeStyle='#ece5d8';for(var r3=1;r3<nr;r3++)ln(L,y+th+r3*rh,R,y+th+r3*rh);
- var vy=y+th+42,desc=itype(i.type)+' ('+icond(i.cond)+')';
+ LI.forEach(function(it,k){var vy=y+th+42+k*rh,desc=itype(it.type)+' ('+icond(it.cond)+')';
  T(desc,cx[0][0]+cx[0][1]-18,vy,fit(desc,28,cx[0][1]-30,700),BL);
- T(rtl?String(parseInt(i.karat||0)||'-'):(i.karat||'-'),cx[1][0]+cx[1][1]/2,vy,'700 30px Tahoma,Arial',BL,'center','ltr');
- T(String(i.weight),cx[2][0]+cx[2][1]/2,vy,'700 30px Tahoma,Arial',BL,'center','ltr');
- T(money(i.sold_price),cx[3][0]+cx[3][1]/2,vy,'700 30px Tahoma,Arial',BL,'center','ltr');
+ T(rtl?String(parseInt(it.karat||0)||'-'):(it.karat||'-'),cx[1][0]+cx[1][1]/2,vy,'700 30px Tahoma,Arial',BL,'center','ltr');
+ T(String(it.weight),cx[2][0]+cx[2][1]/2,vy,'700 30px Tahoma,Arial',BL,'center','ltr');
+ T(money(it.sold_price),cx[3][0]+cx[3][1]/2,vy,fit(money(it.sold_price),30,cx[3][1]-14,700),BL,'center','ltr')});
  y+=th+nr*rh+36;
  x.fillStyle='#fbf3e0';rr(L,y,CW,96,16);x.fill();x.strokeStyle=GD;x.lineWidth=3;x.stroke();
- T(D.total,R-28,y+60,'700 34px Tahoma,Arial',DK);T(money(i.sold_price),L+28,y+64,'800 46px Tahoma,Arial',GD,'left','ltr');y+=96;
- var iso=function(v){return'⁦'+v+'⁩'},pay=pays(i).map(function(p){return iso(p[0]+' '+money(p[1]))});
+ T(D.total,R-28,y+60,'700 34px Tahoma,Arial',DK);T(money(tot),L+28,y+64,'800 46px Tahoma,Arial',GD,'left','ltr');y+=96;
+ var iso=function(v){return'⁦'+v+'⁩'},pay=salePays(LI).map(function(p){return iso(p[0]+' '+money(p[1]))});
  if(pay.length){T(D.pay+'  '+pay.join('   +   '),R-28,y+44,'600 25px Tahoma,Arial',MU,'right',rtl?'rtl':'ltr');y+=50}
  y+=30;if(i.sold_by){var sf='600 26px Tahoma,Arial',bw=tw(D.seller,sf);T(D.seller,R-28,y+30,sf,MU,'right',rtl?'rtl':'ltr');T(i.sold_by,R-28-bw-14,y+30,'700 28px Tahoma,Arial',DK)}
  var pol=ipolicy();x.strokeStyle='#e6dccb';x.lineWidth=1.5;x.setLineDash([6,6]);ln(L+60,H-262,R-60,H-262);x.setLineDash([]);
@@ -621,14 +868,14 @@ function receipt(id){
   '<img id="rimg" style="width:100%;border-radius:10px;box-shadow:0 1px 6px rgba(0,0,0,.2);background:#fff;min-height:200px">'+
   '<button class="btn" style="background:#25D366;color:#fff;padding:16px;font-size:17px" onclick="shareRcpt(\''+id+'\')">📲 Send invoice on WhatsApp'+(wn?' to '+esc(i.customer_name||'+'+wn):'')+'</button>'+
   '<p class="muted" style="font-size:12px;margin-top:4px;text-align:center">Sent as an image. On a computer: it is copied, then paste it in the chat (Ctrl+V).'+(wn?' <a href="https://api.whatsapp.com/send?phone='+wn+'" target="_blank" style="color:var(--gold);font-weight:700">Open WhatsApp chat</a>':'')+'</p>'+
-  '<a id="rdl" class="btn alt" style="text-align:center;text-decoration:none;box-sizing:border-box" download="invoice-'+rno(i)+'.png">⬇ Download invoice image</a>'+'<button class="btn alt" onclick="printRcpt(\''+id+'\')">🖨 Print invoice</button>'+
+  '<a id="rdl" class="btn alt" style="text-align:center;text-decoration:none;box-sizing:border-box" download="invoice-'+ino(i)+'.png">⬇ Download invoice image</a>'+'<button class="btn alt" onclick="printRcpt(\''+id+'\')">🖨 Print invoice</button>'+
   '<button class="btn alt" onclick="sendWa(\''+id+'\')">💬 Send as text message</button>'+
   '<button class="btn alt" onclick="closeM()">✓ Done (no message)</button>'+
   '</div>';
  document.body.appendChild(m);S.rblob=null;S.rid=id;rcptImage(i).then(function(b){S.rblob=b;S.rid=id;var u=URL.createObjectURL(b),e=$('rimg'),d=$('rdl');if(e)e.src=u;if(d)d.href=u})}
 async function printRcpt(id){var b=await rcptImage(find(id)),u=await new Promise(function(r){var f=new FileReader();f.onload=function(){r(f.result)};f.readAsDataURL(b)});
  printHTML('<img src="'+u+'" style="width:100%;display:block">','@page{size:A5;margin:5mm}body{margin:0}')}
-function shareRcpt(id){var i=find(id),b=S.rblob,n=waNum(i.customer_phone),fn='invoice-'+rno(i)+'.png';
+function shareRcpt(id){var i=find(id),b=S.rblob,n=waNum(i.customer_phone),fn='invoice-'+ino(i)+'.png';
  if(!b||S.rid!==id){toast('Preparing invoice… tap again');rcptImage(i).then(function(x){S.rblob=x;S.rid=id});return}
  var f=new File([b],fn,{type:'image/png'});
  if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(){});return}
