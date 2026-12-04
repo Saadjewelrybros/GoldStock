@@ -5,8 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="GoldStock">
-<link rel="apple-touch-icon" href="icon.png">
-<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2a2118">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="mobile-web-app-capable" content="yes">
 <title>GoldStock</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -129,7 +132,7 @@ var AR={'Start your free trial – 14 days':'ابدأ تجربتك المجان�
 'New item':'قطعة جديدة','Edit item':'تعديل القطعة','1 · Photo':'١ · الصورة','2 · Gold':'٢ · الذهب','3 · Location':'٣ · المكان','4 · Extra (optional)':'٤ · إضافات (اختياري)','Camera':'الكاميرا','Gallery':'المعرض','Karat':'العيار','Weight (g)':'الوزن (غ)','Format / size':'المقاس','Manage':'إدارة',
 'Purchase fees ($)':'مصاريف الشراء ($)','Material':'المادة','Notes':'ملاحظات','Save item':'حفظ القطعة','Cancel':'إلغاء','New':'جديد','Used':'مستعمل','Kasser':'كسر',
 'Ring':'خاتم','Necklace':'عقد','Bracelet':'إسوارة','Earrings':'حلق','Set':'طقم','Ounce':'أونصة','Lira':'ليرة','Half lira':'نصف ليرة','Quarter lira':'ربع ليرة','Silver lira':'ليرة فضة','Silver ounce':'أونصة فضة','Silver':'فضة','Silver 1 oz':'الفضة – أونصة','Other':'أخرى',
-'Locations':'الأماكن','New location':'مكان جديد','Add location':'إضافة مكان','Country / time zone':'البلد / المنطقة الزمنية','New type':'نوع جديد','Add type':'إضافة نوع','This type already exists.':'هذا النوع موجود مسبقاً.','Type added ✓':'تمت إضافة النوع ✓','Delete':'حذف','← Back':'→ رجوع',
+'Locations':'الأماكن','New location':'مكان جديد','Add location':'إضافة مكان','📲 Install the app on this phone':'📲 ثبّت التطبيق على هذا الهاتف','📲 Install GoldStock':'📲 تثبيت GoldStock','The GoldStock icon appears on your phone and opens like a normal app.':'تظهر أيقونة GoldStock على هاتفك وتفتح كتطبيق عادي.','Country / time zone':'البلد / المنطقة الزمنية','New type':'نوع جديد','Add type':'إضافة نوع','This type already exists.':'هذا النوع موجود مسبقاً.','Type added ✓':'تمت إضافة النوع ✓','Delete':'حذف','← Back':'→ رجوع',
 'Mark as sold':'تسجيل البيع','Details':'التفاصيل','Format':'المقاس','Weight':'الوزن','Location':'المكان','Entry date':'تاريخ الإدخال','Exit date':'تاريخ الخروج','Purchase fees':'مصاريف الشراء','Sold for':'سعر البيع','Invoice No.':'رقم الفاتورة','Sold by':'البائع/ة','Customer':'الزبون','Customer phone':'هاتف الزبون','Customer lives in':'مكان سكن الزبون',
 'Deleted':'تاريخ الحذف','Deleted by':'حُذف بواسطة','Reason':'السبب','Receipt / WhatsApp':'الفاتورة / واتساب','Undo sale':'إلغاء البيع','QR label':'ملصق QR','Edit':'تعديل','Total':'المجموع','Your name ':'اسمك','Customer name':'اسم الزبون','optional':'اختياري','Sale date':'تاريخ البيع','Confirm sale':'تأكيد البيع',
 'Delete item':'حذف القطعة','Why is it deleted?':'سبب الحذف؟','Deleted by (your name)':'حُذف بواسطة (اسمك)','Confirm delete':'تأكيد الحذف',
@@ -642,7 +645,7 @@ function vSettings(){var s=S.shop;
  var lst=function(key,arr,ph){return'<div class="chips wrap">'+arr.map(function(v,j){return'<span class="chip" style="cursor:default">'+esc(v)+' <a href="#" onclick="lstDel(\''+key+'\','+j+');return false" style="color:var(--red);text-decoration:none;margin-left:6px">✕</a></span>'}).join('')+'</div>'+
   '<div class="row" style="margin-top:6px;align-items:center"><input id="add_'+key+'" placeholder="'+ph+'" onkeydown="if(event.key===\'Enter\')lstAdd(\''+key+'\')"><button class="chip" style="flex:0 0 auto;padding:11px 14px" onclick="lstAdd(\''+key+'\')">＋ Add</button></div>'};
  $('body').innerHTML='<div id="setb"><h2>Shop settings</h2><button class="btn" style="background:#25D366;color:#fff" onclick="support(\'Hello, I need help with GoldStock for the shop: '+esc(S.shop.name).replace(/'/g,'')+'\')">💬 WhatsApp support</button>'+
- '<div class="sec"><h3>Logo</h3><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px">'+(LOGO?'<img src="'+LOGO+'" style="height:64px;max-width:180px;object-fit:contain;background:#fff;border-radius:10px;padding:4px">':'<span class="muted">No logo yet</span>')+
+ instBtn()+'<div class="sec"><h3>Logo</h3><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px">'+(LOGO?'<img src="'+LOGO+'" style="height:64px;max-width:180px;object-fit:contain;background:#fff;border-radius:10px;padding:4px">':'<span class="muted">No logo yet</span>')+
  '<label class="chip" style="margin:0;text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink)">📷 Upload logo<input type="file" accept="image/*" hidden onchange="upLogo(this)"></label>'+(LOGO?'<button class="chip" onclick="rmLogo()">Remove</button>':'')+'</div>'+
  '<p class="muted" style="font-size:12px;margin-top:6px">Shown at the top of the app and on invoices.</p></div>'+
  '<div class="sec"><h3>Shop information</h3>'+inp('s_name','Shop name',s.name)+inp('s_ar','Shop name (Arabic)',s.ar_name,'',' dir="rtl"')+inp('s_addr','Address',s.addr,'Street, city',' dir="auto"')+inp('s_phone','Shop phone',s.phone,'',' inputmode="tel"')+
@@ -704,13 +707,27 @@ function subBanner(){if(!S.shop||!S.owner&&!S.ro)return'';var b=subInfo(),msg,co
  else if(b.left<=5){col='#8a6d1a';msg='Subscription ends in '+b.left+' day'+(b.left===1?'':'s')+'.'}else return'';
  if(!S.owner)return'<div style="background:'+col+';color:#fff;font-size:13px;padding:8px 14px;text-align:center">'+msg+'</div>';
  return'<div style="background:'+col+';color:#fff;font-size:13px;padding:8px 14px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap"><span>'+msg+'</span><button class="chip" style="padding:4px 12px;font-size:12px" onclick="support(\'Hello, I want to subscribe GoldStock for the shop: '+esc(S.shop.name).replace(/'/g,'')+'\')">💬 Subscribe</button></div>'}
+var DIP=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();DIP=e;var b=document.getElementById('instb');if(b)b.hidden=false});
+window.addEventListener('appinstalled',function(){DIP=null;var b=document.getElementById('instb');if(b)b.hidden=true});
+if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+function standalone(){return(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}
+function isIOS(){return/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)}
+function instBtn(){if(standalone())return'';return'<button id="instb" class="btn alt"'+(DIP||isIOS()?'':' hidden')+' onclick="install()">📲 Install the app on this phone</button>'}
+async function install(){if(DIP){DIP.prompt();try{await DIP.userChoice}catch(e){}DIP=null;var b=$('instb');if(b)b.hidden=true;return}
+ closeM();var m=document.createElement('div');m.className='modal';m.id='mod';
+ m.innerHTML='<div class="in"><h2>📲 Install GoldStock</h2>'+(isIOS()?
+  '<p>1. Open this page in <b>Safari</b>.</p><p>2. Tap the <b>Share</b> button <span style="font-size:20px">⬆️</span> at the bottom.</p><p>3. Choose <b>“Add to Home Screen”</b>, then <b>Add</b>.</p>':
+  '<p>1. Open this page in <b>Chrome</b>.</p><p>2. Tap the menu <b>⋮</b> at the top right.</p><p>3. Choose <b>“Install app”</b> or <b>“Add to Home screen”</b>.</p>')+
+  '<p class="muted">The GoldStock icon appears on your phone and opens like a normal app.</p><button class="btn gold" onclick="closeM()">OK</button></div>';
+ document.body.appendChild(m)}
 function landing(){var f=[['📦','Stock by showcase & karat','Photos, weight, karat, condition. Totals in grams for each showcase, in real time.'],['🧾','Invoices on WhatsApp','Professional invoice with your logo, in Arabic, French or English, sent as an image.'],
  ['🛒','Fast sales','Several items on one invoice, cash + Whish, customer and seller saved.'],['📒','Journal & cash closing','Everything that happened today, and the cash count at night.'],
  ['📊','Stats & profit','Day, month, year. Profit with the gold price of the day.'],['👥','Team & customers','Owner, sellers and viewers. Customer history and WhatsApp messages.'],['🏷','QR labels & inventory','Print labels, scan a showcase, see what is missing.'],['🔒','Private & secure','Each shop only sees its own data.']];
  $('app').innerHTML='<div class="pad" style="padding-bottom:30px"><div style="text-align:right">'+uiBtn()+'</div>'+
  '<div style="text-align:center;margin:10px 0 6px"><div style="font-size:54px;line-height:1">👑</div><h1 style="font-size:36px;margin-top:6px">GoldStock</h1>'+
  '<p style="font-size:18px;margin-top:8px">The simple app for jewelry shops</p><p class="muted" style="margin-top:6px">Stock, sales, invoices and WhatsApp – on your phone.</p></div>'+
- '<button class="btn gold" style="padding:16px;font-size:17px" onclick="login(\'\',true)">Start your free trial – 14 days</button><button class="btn alt" onclick="login()">Log in</button>'+
+ '<button class="btn gold" style="padding:16px;font-size:17px" onclick="login(\'\',true)">Start your free trial – 14 days</button><button class="btn alt" onclick="login()">Log in</button>'+instBtn()+
  '<div class="dash" style="margin-top:22px">'+f.map(function(x){return'<div><span style="font-size:26px;display:block;color:var(--ink)">'+x[0]+'</span><b style="font-size:15px;margin-top:4px">'+x[1]+'</b><span style="display:block;margin-top:4px">'+x[2]+'</span></div>'}).join('')+'</div>'+
  '<div class="sec" style="margin-top:18px"><h3>How it works</h3><p style="margin-top:8px">1. Create your account and your shop.</p><p style="margin-top:6px">2. Add your logo, showcases and items.</p><p style="margin-top:6px">3. Invite your sellers and start selling.</p></div>'+
  '<div class="sec" style="text-align:center"><h3>Price</h3><p style="font-size:20px;font-weight:800;margin-top:8px">14 days free</p><p class="muted" style="margin-top:4px">Then a monthly subscription. No commitment.</p>'+
