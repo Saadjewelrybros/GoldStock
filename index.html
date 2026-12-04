@@ -118,24 +118,27 @@ function doSignup(){var n=$('nm').value.trim(),e=$('em').value.trim(),p=$('pw').
  sb.auth.signUp({email:e,password:p,options:{data:{name:n}}}).then(function(r){if(r.error)return $('ler').textContent=r.error.message;
   if(r.data.session)enter(r.data.session);else login('Account created. Confirm your email, then log in.',false)})}
 async function enter(session){S.user=session.user;S.uname=(session.user.user_metadata||{}).name||'';
+ var su=await sb.rpc('is_super');S.super=!su.error&&su.data===true;
  var m=await sb.from('members').select('*').eq('user_id',session.user.id).maybeSingle();
  if(m.error)return login('Error: '+m.error.message,false);
  if(!m.data)return onboard();
  S.me=m.data;S.role=m.data.role;S.admin=S.role!=='viewer';S.owner=S.role==='owner';S.tab='items';
  var sh=await sb.from('shops').select('*').eq('id',m.data.shop_id).single();if(sh.error)return login('Error: '+sh.error.message,false);
- S.shop=sh.data;applyShop();await loadLogo();
+ S.shop=sh.data;if(S.shop.status&&S.shop.status!=='active')return waitScreen(S.shop.status);applyShop();await loadLogo();
  await Promise.all([load(),loadRates()]);main();openHash();listen();goldTick();clearInterval(S.gt);S.gt=setInterval(goldTick,60000)}
 function onboard(msg){
  $('app').innerHTML='<div class="pad">'+brand()+'<div class="err">'+esc(msg||'')+'</div>'+
  '<div class="sec"><h3>Create my shop</h3><label>Shop name</label><input id="sn" placeholder="e.g. Saad Jewelry"><label>Your name</label><input id="on1" value="'+esc(S.uname)+'">'+
+ '<label>Shop code (if you have one)</label><input id="scd" placeholder="GS-XXXXXX" style="text-transform:uppercase">'+
+ '<p class="muted" style="font-size:12px;margin-top:4px">With a code, your shop is ready immediately. Without a code, your request is sent for approval.</p>'+
  '<button class="btn gold" onclick="doCreate()">Create my shop</button></div>'+
  '<div class="sec"><h3>Join a shop</h3><p class="muted" style="margin-top:6px">Ask the shop owner for an invite code.</p><label>Invite code</label><input id="ic" placeholder="ABCD1234" style="text-transform:uppercase"><label>Your name</label><input id="on2" value="'+esc(S.uname)+'">'+
- '<button class="btn" onclick="doJoin()">Join</button></div><button class="link" onclick="logout()">Log out</button></div>'}
+ '<button class="btn" onclick="doJoin()">Join</button></div>'+(S.super?'<button class="btn alt" onclick="adminOnly()">🛡 Admin</button>':'')+'<button class="link" onclick="logout()">Log out</button></div>'}
 async function doCreate(){var n=$('sn').value.trim();if(!n)return onboard('Enter the shop name.');
- var r=await sb.rpc('create_shop',{p_name:n,p_my_name:$('on1').value.trim()});if(r.error)return onboard(r.error.message);start()}
+ var r=await sb.rpc('create_shop',{p_name:n,p_my_name:$('on1').value.trim(),p_code:$('scd').value.trim()||null});if(r.error)return onboard(r.error.message);start()}
 async function doJoin(){var c=$('ic').value.trim();if(!c)return onboard('Enter the invite code.');
  var r=await sb.rpc('join_shop',{p_code:c,p_my_name:$('on2').value.trim()});if(r.error)return onboard(r.error.message);start()}
-function logout(){clearInterval(S.gt);if(S.timer)clearTimeout(S.timer);sb.removeAllChannels();sb.auth.signOut().then(function(){S.items=[];S.shop=null;S.role='';S.admin=S.owner=false;LOGO='';login()})}
+function logout(){clearInterval(S.gt);if(S.timer)clearTimeout(S.timer);sb.removeAllChannels();sb.auth.signOut().then(function(){S.items=[];S.shop=null;S.role='';S.admin=S.owner=S.super=false;LOGO='';login()})}
 function applyShop(){var c=S.shop.cfg||{};T=(c.types&&c.types.length?c.types:DEF.types).slice();K=(c.karats&&c.karats.length?c.karats:DEF.karats).slice();
  LF=(c.locations||DEF.locations).slice();PM=(c.payments&&c.payments.length?c.payments:DEF.payments).slice();document.title=S.shop.name+' · GoldStock'}
 function loadLogo(){LOGO='';if(!S.shop.logo_path)return Promise.resolve();
@@ -161,10 +164,10 @@ function refresh(){
 
 /* ---------- layout ---------- */
 function main(){
- var tabs=[['items','Items','📦']];if(S.admin)tabs.push(['add','Add','➕'],['journal','Journal','📒']);if(S.owner)tabs.push(['stats','Stats','📊'],['settings','Shop','⚙️']);
+ var tabs=[['items','Items','📦']];if(S.admin)tabs.push(['add','Add','➕'],['journal','Journal','📒']);if(S.owner)tabs.push(['stats','Stats','📊'],['settings','Shop','⚙️']);if(S.super)tabs.push(['admin','Admin','🛡']);
  $('app').innerHTML='<div class="top">'+(LOGO?'<img src="'+LOGO+'" alt="" class="logo">':'<b style="font-family:Georgia,serif;font-style:italic">'+esc(S.shop.name)+'</b>')+'<span id="live" class="dot"></span><button onclick="logout()">Exit</button></div><div id="gold" class="gold"></div>'+
  '<div class="pad" id="body"></div>'+(tabs.length>1?'<div class="tabs">'+tabs.map(function(t){return'<button class="'+(S.tab===t[0]?'on':'')+'" onclick="go(\''+t[0]+'\')"><i>'+t[2]+'</i>'+t[1]+'</button>'}).join('')+'</div>':'')+(S.admin&&S.tab==='items'?'<button class="fab" onclick="go(\'add\')" aria-label="Add item">+</button>':'');
- setLive();showGold();if(S.err)$('body').innerHTML='<p class="err">'+esc(S.err)+'</p>';else({items:vItems,add:vAdd,journal:vJournal,stats:vStats,settings:vSettings}[S.tab]||vItems)()}
+ setLive();showGold();if(S.err)$('body').innerHTML='<p class="err">'+esc(S.err)+'</p>';else({items:vItems,add:vAdd,journal:vJournal,stats:vStats,settings:vSettings,admin:vAdmin}[S.tab]||vItems)()}
 function go(t){S.rdirty=false;if(t==='add'){S.edit=null;S.photo=null}S.tab=t;main()}
 
 /* ---------- items (home) ---------- */
@@ -509,6 +512,36 @@ async function mkInvite(){var role=$('irole').value,r=await sb.rpc('create_invit
  $('icode').innerHTML='<div class="box" style="text-align:center"><div class="muted">Invite code · '+role+'</div><div style="font:800 30px monospace;letter-spacing:.15em;margin:6px 0">'+code+'</div>'+
  '<a class="btn" style="background:#25D366;color:#fff;text-decoration:none;display:block;text-align:center" target="_blank" href="https://api.whatsapp.com/send?text='+encodeURIComponent(txt)+'">📲 Send by WhatsApp</a></div>'}
 async function rmMember(u){if(!confirm('Remove this person from the shop?'))return;var r=await sb.from('members').delete().eq('user_id',u).eq('shop_id',S.shop.id);if(r.error)return toast(r.error.message);loadTeam()}
+
+/* ---------- super admin ---------- */
+function vAdmin(){$('body').innerHTML='<div id="admb"><h2>🛡 Admin</h2><p class="muted">Only you see this page.</p>'+
+ '<div class="sec"><h3>Create a shop code</h3><p class="muted" style="margin-top:6px">Give this code to a jeweler: with it, their shop is active immediately. Each code works once.</p>'+
+ '<label>Note (optional)</label><div class="row" style="align-items:center"><input id="cnote" placeholder="e.g. Bijouterie X, Tripoli"><button class="chip" style="flex:0 0 auto;padding:11px 14px" onclick="mkShopCode()">Create code</button></div><div id="scode"></div></div>'+
+ '<div class="sec" id="admpend"><h3>Waiting for approval</h3><p class="muted">Loading…</p></div>'+
+ '<div class="sec" id="admshops"><h3>All shops</h3><p class="muted">Loading…</p></div>'+
+ '<div class="sec" id="admcodes"><h3>Codes</h3><p class="muted">Loading…</p></div></div>';loadAdmin()}
+async function loadAdmin(){var r=await sb.rpc('admin_shops'),c=await sb.rpc('admin_codes');if(!$('admb'))return;
+ if(r.error){$('admshops').innerHTML='<p class="err">'+esc(r.error.message)+'</p>';return}
+ var SL={active:'<span class="tag" style="color:#fff;background:var(--green)">ACTIVE</span>',pending:'<span class="tag" style="color:#fff;background:#c98a12">PENDING</span>',suspended:'<span class="tag" style="color:#fff;background:#777">SUSPENDED</span>'};
+ var row=function(s,btns){return'<div class="kv" style="align-items:center"><span style="color:var(--ink)"><b>'+esc(s.name)+'</b> '+SL[s.status]+'<br><small class="muted">'+esc(s.owner_name||'-')+' · '+s.members+' people · '+s.items+' items · '+localDate(s.created_at)+'</small></span><b style="white-space:nowrap">'+btns+'</b></div>'};
+ var bt=function(lab,fn,col){return'<button class="chip" style="padding:5px 10px;font-size:12px;margin-left:4px;'+(col?'background:'+col+';color:#fff;border-color:'+col:'')+'" onclick="'+fn+'">'+lab+'</button>'};
+ var pend=r.data.filter(function(s){return s.status==='pending'});
+ $('admpend').innerHTML='<h3>Waiting for approval ('+pend.length+')</h3>'+(pend.length?pend.map(function(s){return row(s,bt('Approve',"admSet('"+s.id+"','active')",'var(--green)')+bt('Reject',"admDel('"+s.id+"','"+esc(s.name).replace(/'/g,'')+"')",'var(--red)'))}).join(''):'<p class="muted" style="margin-top:6px">No request.</p>');
+ $('admshops').innerHTML='<h3>All shops ('+r.data.length+')</h3>'+r.data.map(function(s){return row(s,s.status==='active'?bt('Suspend',"admSet('"+s.id+"','suspended')"):s.status==='suspended'?bt('Reactivate',"admSet('"+s.id+"','active')",'var(--green)'):'')}).join('');
+ $('admcodes').innerHTML='<h3>Codes</h3>'+(c.error?'<p class="err">'+esc(c.error.message)+'</p>':c.data.length?c.data.map(function(k){return'<div class="kv"><span style="color:var(--ink)"><b style="font-family:monospace">'+esc(k.code)+'</b><br><small class="muted">'+esc(k.note||'')+'</small></span><b style="font-weight:400">'+(k.used_at?'Used · '+esc(k.shop_name||''):'<span style="color:var(--green)">Available</span>')+'</b></div>'}).join(''):'<p class="muted" style="margin-top:6px">No code yet.</p>')}
+async function admSet(id,st){if(st==='suspended'&&!confirm('Suspend this shop? Its people will not be able to use the app until you reactivate it.'))return;
+ var r=await sb.rpc('admin_set_status',{p_shop:id,p_status:st});if(r.error)return toast(r.error.message);toast('Done ✓');loadAdmin()}
+async function admDel(id,n){if(!confirm('Reject and delete the shop request "'+n+'"?'))return;var r=await sb.rpc('admin_delete_shop',{p_shop:id});if(r.error)return toast(r.error.message);toast('Deleted');loadAdmin()}
+async function mkShopCode(){var r=await sb.rpc('admin_create_code',{p_note:$('cnote').value.trim()});if(r.error)return toast(r.error.message);
+ var code=r.data,url=location.origin+location.pathname,txt='Your GoldStock shop code: '+code+'\n1. Open '+url+'\n2. Create an account\n3. In "Create my shop", enter your shop name and this code.';
+ $('scode').innerHTML='<div class="box" style="text-align:center"><div class="muted">Shop creation code</div><div style="font:800 28px monospace;letter-spacing:.1em;margin:6px 0">'+code+'</div>'+
+ '<a class="btn" style="background:#25D366;color:#fff;text-decoration:none;display:block;text-align:center" target="_blank" href="https://api.whatsapp.com/send?text='+encodeURIComponent(txt)+'">📲 Send by WhatsApp</a></div>';$('cnote').value='';loadAdmin()}
+function waitScreen(st){
+ $('app').innerHTML='<div class="pad" style="display:flex;flex-direction:column;justify-content:center;text-align:center">'+brand()+
+ '<div class="sec" style="text-align:center;padding:18px"><div style="font-size:40px">'+(st==='pending'?'⏳':'⛔')+'</div><h2 style="margin-top:6px">'+esc(S.shop.name)+'</h2>'+
+ '<p class="muted" style="margin-top:8px">'+(st==='pending'?'Your shop request was sent. It will be ready as soon as it is approved.':'This shop is suspended. Please contact GoldStock.')+'</p>'+
+ '<button class="btn" onclick="start()">Check again</button></div>'+(S.super?'<button class="btn alt" onclick="S.tab=\'admin\';adminOnly()">🛡 Admin</button>':'')+'<button class="link" onclick="logout()">Log out</button></div>'}
+function adminOnly(){S.shop=S.shop||{name:'GoldStock'};$('app').innerHTML='<div class="top"><b style="font-family:Georgia,serif;font-style:italic">GoldStock</b><span></span><button onclick="logout()">Exit</button></div><div class="pad" id="body"></div>';vAdmin()}
 
 /* ---------- receipt & WhatsApp ---------- */
 var TA={'Ring':'خاتم','Necklace':'عقد','Bracelet':'إسوارة','Earrings':'حلق','Set':'طقم','Ounce':'أونصة','Lira':'ليرة','Half lira':'نصف ليرة','Quarter lira':'ربع ليرة','Other':'قطعة'},CA={new:'جديد',used:'مستعمل',kasser:'كسر'};
